@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const VERSION = 'V5.1';
+const VERSION = 'V5.2';
 const KEY_DOCS = 'card.v5.docs', KEY_CUR = 'card.v5.current', KEY_UI = 'card.v5.ui';
 
 /* ---------- 尺寸（CSS 像素，96dpi：A4 = 210×297mm） ---------- */
@@ -198,8 +198,8 @@ const store = {
 let docs = store.get(KEY_DOCS, []);
 let cur = null;
 let mode = 'write';
-let edit = 'text';   // card：写字 / 摆照片
-const ui = Object.assign({ panel: innerWidth > 860, drawer: innerWidth > 860, tw: true, head: 'stone', sound: 'vintage', vol: .7, v2: false, input: 'typewriter' }, store.get(KEY_UI, {}));
+let edit = 'text';   // card：改文字 / 改照片（点哪个就改哪个）
+const ui = Object.assign({ panel: innerWidth > 860, drawer: innerWidth > 860, tw: true, head: 'stone', sound: 'vintage', vol: .7, v2: false }, store.get(KEY_UI, {}));
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function newDoc(md = '', settings, layer) {
@@ -654,10 +654,8 @@ function applyWritePaper() {
 function fitStage() {
   const s = cur.s, F = FORMATS[s.format] || FORMATS.a4;
   const avail = $('#desk').clientWidth - 40;
-  // V5.1：写字时纸的大小和 Letter 一样，字看得清（只是放大显示，排版和导出不变）；
-  // 摆照片时整张放进窗口，一眼看到成品
-  if (edit === 'text') { scale = Math.min(1.15, avail / F.w); if (F.w * scale > 900 && F.w > 760) scale = Math.min(scale, 1); }   // 写字：和 Letter 一样
-  else scale = Math.max(.3, Math.min(1.15, avail / F.w, F.social ? ($('#desk').clientHeight - 150) / F.h : 9));
+  // V5.2：做卡片不是打字机——整张卡片始终放进窗口里，像摆在白板上
+  scale = Math.max(.3, Math.min(1.15, avail / F.w, ($('#desk').clientHeight - 130) / F.h));
   const wrap = $('#sheetWrap'), box = $('#sheetBox');
   if (mode === 'md') { wrap.style.transform = 'none'; wrap.style.width = ''; box.style.width = ''; box.style.height = ''; return; }
   wrap.style.transform = `scale(${scale})`;
@@ -1425,14 +1423,14 @@ function setMode(m) {
   if (m === 'md') { ed.value = cur.md; $('#desk').scrollTop = 0; fitStage(); updateRail(); ed.focus({ preventScroll: true }); autoGrowMd(); }
   else { renderEditor(); applyWritePaper(); if (edit === 'text') { wy.focus({ preventScroll: true }); typewriter(); } }
 }
-function syncModeSeg() { $$('#modeSeg button').forEach(b => b.classList.toggle('on', mode === 'md' ? b.dataset.mode === 'md' : b.dataset.mode === 'write' && b.dataset.edit === edit)); }
+function syncModeSeg() { $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode)); }
 /** card：写字 / 摆照片。摆照片时正文不能编辑，照片和文字贴可以拖、转、缩放 */
 function setEdit(e) {
   edit = e === 'photo' ? 'photo' : 'text';
   if (mode !== 'write') setMode('write');
   document.body.classList.toggle('photomode', edit === 'photo');
   wy.contentEditable = edit === 'photo' ? 'false' : 'true';
-  syncModeSeg(); showTab(edit);
+  syncModeSeg(); if (edit === 'photo') showTab('photo');
   if (edit === 'photo') { phSelect(null); syncFromEditor(true); getSelection().removeAllRanges(); }
   else { CardLayer.select(null); wy.focus({ preventScroll: true }); typewriter(); }
   fitStage(); updateRail(); CardLayer.redraw();
@@ -1441,7 +1439,7 @@ function showTab(t) {
   $$('#ltabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $('#txPane').classList.toggle('on', t !== 'photo'); $('#lyPane').classList.toggle('on', t === 'photo');
 }
-$('#ltabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) setEdit(b.dataset.tab === 'photo' ? 'photo' : 'text'); });
+$('#ltabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
 $('#lyTools').addEventListener('click', e => { const b = e.target.closest('button[data-ly]'); if (b && !b.disabled) CardLayer.toolbar(b.dataset.ly); });
 function autoGrowMd() { ed.style.height = 'auto'; ed.style.height = Math.max(ed.scrollHeight, 500) + 'px'; }
 ed.addEventListener('input', autoGrowMd);
@@ -1484,13 +1482,7 @@ function buildPanel() {
     return `<button data-v="${k}"><div class="sw" style="${bg ? `background-image:${bg};background-size:${sz};background-position:${ps}`.replace(/"/g, '&quot;') : ''}"></div>${D.n}</button>`;
   }).join('');
   // 字头
-  $('#heads').innerHTML = Object.entries(LetterHeads.HEADS).map(([k, H]) => `<button data-v="${k}" title="${H.artist || ''}">${LetterHeads.preview(k)}${H.n}${H.artist ? `<em>${H.artist}</em>` : ''}</button>`).join('');
-  $('#heads').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; ui.head = b.dataset.v; if (ui.input === 'plain' && ui.head !== 'none') ui.input = 'typewriter'; setUI(); if (edit === 'text') wy.focus(); updateRail(); });
-  $('#segInput').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; ui.input = b.dataset.v; setUI(); if (edit === 'text' && mode === 'write') { wy.focus({ preventScroll: true }); typewriter(); } });
-  $('#segSound').innerHTML = `<button data-v="off">关</button>` + Object.entries(LetterSound.PROFILES).map(([k, P]) => `<button data-v="${k}">${P.n}</button>`).join('');
-  $('#segSound').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; ui.sound = b.dataset.v; setUI(); LetterSound.play('key'); });
-  $('#vol').addEventListener('input', e => { ui.vol = +e.target.value; setUI(); });
-  $('#vol').addEventListener('change', () => LetterSound.play('key'));
+  // V5.2：去掉打字机字头、打字声、输入方式的设置
   let g = '';
   $('#fonts').innerHTML = FONTS.map(f => {
     const head = f.g !== g ? `<div class="grp">${(g = f.g)}</div>` : '';
@@ -1980,31 +1972,22 @@ document.addEventListener('selectionchange', () => { if (mode === 'write' && wy.
 $('#desk').addEventListener('scroll', () => { if (mode === 'write') requestAnimationFrame(updateRail); }, { passive: true });
 
 /* ---------- 顶栏与状态栏 ---------- */
-$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('button[data-mode]'); if (!b) return; if (b.dataset.mode === 'md') setMode('md'); else setEdit(b.dataset.edit); });
+$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('button[data-mode]'); if (!b) return; if (b.dataset.mode === 'md') setMode('md'); else { setMode('write'); setEdit('text'); } });
 function setUI() {
   document.body.classList.toggle('panel-open', ui.panel);
   document.body.classList.toggle('drawer-open', ui.drawer);
   $('#btnPanel').classList.toggle('on', ui.panel);
   $('#btnDrawer').classList.toggle('on', ui.drawer);
   if (ui.sound !== 'off') ui.lastSound = ui.sound;
+  ui.input = 'plain'; ui.sound = 'off';   // V5.2：不要打字机效果：没有字头、没有打字声、光标不带着纸滚
   LetterSound.setKind(ui.sound); LetterSound.setVolume(ui.vol);
   LetterHeads.setStyle(ui.head);
-  $$('#heads button').forEach(b => b.classList.toggle('on', b.dataset.v === ui.head));
-  $$('#segSound button').forEach(b => b.classList.toggle('on', b.dataset.v === ui.sound));
-  $('#vol').value = ui.vol; $('#vVol').textContent = Math.round(ui.vol * 100) + '%';
-  $('#btnSound').classList.toggle('on', ui.sound !== 'off');
-  $('#btnSound').textContent = ui.sound === 'off' ? '静音' : '声音';
-  $('#vHead').textContent = (LetterHeads.HEADS[ui.head] || {}).n || '';
-  $$('#segInput button').forEach(b => b.classList.toggle('on', b.dataset.v === ui.input));
-  $('#twBox').style.opacity = ui.input === 'plain' ? '.45' : '';
-  $('#inputTip').textContent = ui.input === 'plain' ? '直接输入：不显示打字机、不响打字声，光标不跟着滚。可以直接把一大段文字粘贴到纸上，或从卡片夹「导入」.md。' : '打字机：字头跟着光标走，每敲一个字有打字声，当前行停在屏幕中间。';
   store.set(KEY_UI, ui);
   updateRail();
   setTimeout(fitStage, 220);
 }
 $('#btnPanel').addEventListener('click', () => { ui.panel = !ui.panel; if (ui.panel && innerWidth <= 860) ui.drawer = false; setUI(); });
 $('#btnDrawer').addEventListener('click', () => { ui.drawer = !ui.drawer; if (ui.drawer && innerWidth <= 860) ui.panel = false; setUI(); });
-$('#btnSound').addEventListener('click', () => { ui.sound = ui.sound === 'off' ? (ui.lastSound || 'vintage') : 'off'; setUI(); LetterSound.play('key'); });
 $('#btnFocus').addEventListener('click', () => { document.body.classList.toggle('focus'); $('#btnFocus').classList.toggle('on'); if (mode !== 'write') setMode('write'); wy.focus(); });
 /* ---------- 禅定模式：全屏暗室，只亮当前这一段，伴一点雨声 ---------- */
 let zen = false, zenHudT = 0, zenAmb = ui.zenAmb || (ui.zenRain === false ? 'off' : 'rain');
@@ -2077,7 +2060,6 @@ document.addEventListener('keydown', e => {
   if (mod && k === '.') { e.preventDefault(); setZen(!zen); return; }
   if (mod && k === 'e') { e.preventDefault(); setMode(mode === 'write' ? 'md' : 'write'); }
   else if (mod && (e.key === '[' || e.key === ']') && mode === 'write' && edit === 'text') { e.preventDefault(); stepSize(e.key === ']' ? 1 : -1); }
-  else if (mod && k === 'j') { e.preventDefault(); setEdit(mode === 'write' && edit === 'photo' ? 'text' : 'photo'); }
   else if (mod && k === 's') { e.preventDefault(); saveNow(); }
   else if (mod && k === 'd' && !e.shiftKey) { e.preventDefault(); importNow(); }
   else if ((mod && k === 'n') || (e.altKey && e.code === 'KeyN' && !mod)) { e.preventDefault(); newLetter(); }

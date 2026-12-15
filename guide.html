@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>使用说明 · card V5.1</title>
+<title>使用说明 · card V5.2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"LT WenKai";src:url(fonts/LXGWWenKai.woff2) format("woff2");font-display:swap}
@@ -131,7 +131,6 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
     <a href="#text">文字排布</a>
     <a href="#photo">照片排布</a>
     <a href="#paper">纸张与卡片主题</a>
-    <a href="#type">打字机与输入方式</a>
     <a href="#save">保存、导入与导出</a>
     <a href="#zen">禅定与专注</a>
     <a href="#keys">快捷写法与快捷键</a>
@@ -143,7 +142,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
   <main>
     <header class="hero">
       <div class="stamp"><div><b>卡</b>字与<br>照片</div></div>
-      <div class="eyebrow">CARD V5.1 · 使用说明</div>
+      <div class="eyebrow">CARD V5.2 · 使用说明</div>
       <h1>文字和照片，摆在一张纸上<small>文字卡片、照片拼贴、晾照片，都在同一张纸上完成：左边排文字和照片，右边选纸张和打字机。不用注册，不上传，打开就能做。</small></h1>
       <div class="cta">
         <a class="btn" href="./" style="border:0"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 16l2.5-.6L15.8 6.1a1.6 1.6 0 0 0-2.3-2.3L4.2 13.1z"/></svg>开始做卡片</a>
@@ -172,8 +171,8 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
       <h2><span class="no">01</span>三分钟上手</h2>
       <p class="lead">第一次打开，纸上已经有一段示例文字，字号会自动变大变小，刚好铺满一张卡片。</p>
       <div class="steps">
-        <div class="step"><b>写字</b><p>顶栏点「写字」，直接在纸上打字或粘贴一段文字。字多了字号会自动变小。</p></div>
-        <div class="step"><b>摆照片</b><p>顶栏点「摆照片」，把照片拖到纸上，拖动、转、缩放都在纸上完成。</p></div>
+        <div class="step"><b>写字</b><p>点纸上的文字，直接打字或粘贴一段文字。字多了字号会自动变小。</p></div>
+        <div class="step"><b>摆照片</b><p>把照片拖到纸上，点一下就选中，拖动、转、缩放都在纸上完成。</p></div>
         <div class="step"><b>选纸</b><p>右栏选纸张：信纸、节日纸、12 款卡片主题、5 款纹理纸，再挑尺寸。</p></div>
         <div class="step"><b>调字</b><p>左栏「文字排布」改字体、对齐、上下位置，写上署名。</p></div>
         <div class="step"><b>复制或导出</b><p>「复制图片」直接粘到微信、小红书；「导出」存 PNG、PDF 或 Markdown。</p></div>
@@ -198,9 +197,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
           <h3><span class="ic"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="12" height="14" rx="1.5"/><path d="M7 7h6M7 10h6M7 13h4"/></svg></span>右栏</h3>
           <ul>
             <li>纸张、纸色、叠色浓度、材质、线格、装饰、尺寸</li>
-            <li>输入方式：打字机 / 直接输入</li>
-            <li>打字机字头、打字声、音量</li>
-            <li>快捷写法速查</li>
+                        <li>快捷写法速查</li>
           </ul>
         </div>
       </div>
@@ -208,7 +205,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
 
     <section id="text">
       <h2><span class="no">03</span>文字排布</h2>
-      <p class="lead">顶栏选「写字」，纸的大小和 Letter 一样，停笔一会儿「自动」字号才重新算，纸上就是一块所见即所得的编辑区：<code>#</code> 变标题、<code>**字**</code> 变粗，打完就变样。「Markdown」显示原文，可以整段粘贴、修改、复制。</p>
+      <p class="lead">整张卡片一直完整地摆在中间，像一块白板。点文字就改文字，停笔一会儿「自动」字号才重新算，纸上就是一块所见即所得的编辑区：<code>#</code> 变标题、<code>**字**</code> 变粗，打完就变样。「Markdown」显示原文，可以整段粘贴、修改、复制。</p>
       <div class="grid">
         <div class="card">
           <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M5 16L10 4l5 12M7 12h6"/></svg></span>字号自动</h3>
@@ -236,7 +233,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
 
     <section id="photo">
       <h2><span class="no">04</span>照片排布</h2>
-      <p class="lead">顶栏选「摆照片」（或按 <kbd class="mod">Ctrl</kbd><kbd>J</kbd>），纸上的字就锁住了，照片和文字贴可以随意拖、转、缩放。照片只在本机处理，大照片自动缩到长边 1600 像素。</p>
+      <p class="lead">在纸上点一下照片或文字贴就选中它，可以直接拖、转、缩放；点文字或空白处就回去改文字。照片只在本机处理，大照片自动缩到长边 1600 像素。</p>
       <div class="grid">
         <div class="card">
           <h3><span class="ic"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.4"/><path d="M3.5 14l4.5-4 3.5 3 2.5-2 3 3"/></svg></span>放进来</h3>
@@ -254,7 +251,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
             <li>方向键微调，<kbd>Shift</kbd> 走得多；<kbd class="mod">Ctrl</kbd><kbd>D</kbd> 复制；<kbd>Delete</kbd> 删除</li>
             <li>「压在文字上面 / 垫在文字下面」：照片可以当背景衬在字下</li>
             <li>置顶、上移、下移、置底调前后遮挡</li>
-            <li>双击空白处回到写字</li>
+            <li>点文字或空白处，回去改文字</li>
           </ul>
         </div>
         <div class="card wide">
@@ -298,23 +295,6 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
             <b>尺寸</b><span>方形 1:1、竖版 3:4、横版 4:3、竖屏 9:16、横屏 16:9；A4、A5、Letter 及横版</span>
           </div>
           <p class="muted">换尺寸时，照片按比例挪到新位置。</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="type">
-      <h2><span class="no">06</span>打字机与输入方式</h2>
-      <p class="lead">右栏「输入方式」二选一：</p>
-      <div class="grid">
-        <div class="card">
-          <h3><span class="ic"><svg viewBox="0 0 20 20"><rect x="3" y="11" width="14" height="3" rx="1.5"/><path d="M8 11l1-5h2l1 5M10 6V3"/></svg></span>打字机</h3>
-          <p>一条导轨横在当前行下方，字头跟着光标走，每敲一个字打字杆伸上去打一下，有打字声，当前行停在屏幕中间。</p>
-          <p class="muted">20 款字头：石器时代、梵高、莫奈、卡拉瓦乔、伦勃朗、达芬奇、维米尔、拉图尔、杜尚、宋徽宗、毕加索、蒙德里安、浮世绘·浪、越南·斗笠、澳洲·袋鼠、青花瓷、中东·星月、北欧·维京、南美·狂欢、美国·星舰。打字声：打字机、老式打字机、机械键盘、电动打字机、木琴。</p>
-        </div>
-        <div class="card">
-          <h3><span class="ic"><svg viewBox="0 0 20 20"><path d="M6 3h8v4H6zM4 7h12v10H4z"/></svg></span>直接输入</h3>
-          <p>不显示打字机，不响打字声，光标也不跟着滚。适合把一大段现成的文字直接粘贴上去。</p>
-          <p class="muted">也可以从卡片夹「导入」一个 .md，或者切到「Markdown」整段粘贴。</p>
         </div>
       </div>
     </section>
@@ -380,9 +360,8 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
         </table>
         <table>
           <tr><th>按键</th><th>作用</th></tr>
-          <tr><td><kbd class="mod">Ctrl</kbd><kbd>J</kbd></td><td>写字 ⇄ 摆照片</td></tr>
-          <tr><td><kbd class="mod">Ctrl</kbd><kbd>[</kbd> <kbd>]</kbd></td><td>字号变小 / 变大</td></tr>
-          <tr><td><kbd class="mod">Ctrl</kbd><kbd>E</kbd></td><td>写字 ⇄ Markdown</td></tr>
+                    <tr><td><kbd class="mod">Ctrl</kbd><kbd>[</kbd> <kbd>]</kbd></td><td>字号变小 / 变大</td></tr>
+          <tr><td><kbd class="mod">Ctrl</kbd><kbd>E</kbd></td><td>卡片 ⇄ Markdown</td></tr>
           <tr><td><kbd>Enter</kbd></td><td>换行；连按两次另起一段</td></tr>
           <tr><td><kbd class="mod">Ctrl</kbd><kbd>S</kbd> / <kbd>D</kbd></td><td>存进文件夹 / 导入</td></tr>
           <tr><td><kbd class="mod">Ctrl</kbd><kbd>N</kbd> · <kbd>Alt</kbd><kbd>N</kbd></td><td>新卡片</td></tr>
@@ -401,7 +380,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
         <details open><summary>V4 做的卡片还在吗？</summary><div class="a">第一次打开 V5 时，会把 V4「文字转分享图」存在浏览器里的文字、样式、署名和插图自动搬成一张新卡片。V4「照片拼贴」的工程 .json 用「导入」打开。V4 的「小红书版」已经独立成 <a href="https://xhs.zenmind.club">xhs.zenmind.club</a>。</div></details>
         <details><summary>卡片和照片存在哪里？</summary><div class="a">只存在这台电脑的浏览器里，不上传。换电脑、换浏览器或清除网站数据之后就看不到了，所以建议设「保存文件夹」，或者导出 Markdown。</div></details>
         <details><summary>字号为什么自己在变？</summary><div class="a">「自动」开着时，字号会刚好让文字铺满一张卡片。想固定字号，拖一下「字号」滑条，或取消勾选「自动」。</div></details>
-        <details><summary>照片为什么点不动？</summary><div class="a">要先切到「摆照片」（顶栏或 <kbd class="mod">Ctrl</kbd><kbd>J</kbd>）。晾照片版式下，照片挂在绳子上不能拖，用左栏的滑条调。</div></details>
+        <details><summary>照片为什么拖不动？</summary><div class="a">点到字的地方会优先改字；垫在文字下面的照片，点它没有字的部分，或在左栏「照片排布」的列表里点它。晾照片版式下，照片挂在绳子上不能拖，用左栏的滑条调。</div></details>
         <details><summary>复制图片没反应？</summary><div class="a">复制图片需要 Chrome、Edge 或新版 Safari；不行的话请用「导出 → PNG」。</div></details>
         <details><summary>界面是旧版本？</summary><div class="a">按 <kbd>Ctrl</kbd><kbd>F5</kbd>（Mac 是 <kbd>⌘</kbd><kbd>Shift</kbd><kbd>R</kbd>）强制刷新。</div></details>
         <details><summary>第一次打开有点慢？</summary><div class="a">中文字体每款 1–3 MB，第一次需要下载，之后浏览器会缓存。</div></details>
@@ -411,6 +390,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-si
     <section id="log">
       <h2><span class="no">11</span>更新记录</h2>
       <div class="log">
+        <div><b>V5.2</b>不要打字机了：整张卡片一直完整摆在中间，像白板；点文字改文字，点照片或文字贴就选中、能直接拖；去掉打字机字头、打字声和「写字 / 摆照片」切换</div>
         <div><b>V5.1</b>格式栏里加了字号：A− / A+ 调大小（<span class="modtx">Ctrl</span>+[ / ]），点中间的数字切换「自动」；格式栏跟在打字机字头下方、半透明，鼠标移上去恢复；字头永远在光标下面；写字时纸的大小和 Letter 一样，打字时字号不跳</div>
         <div><b>V5.0</b>改用「写信 Letter」的纸张、字体、打字机和界面；文字卡片和照片拼贴合成一张纸：左栏文字排布 / 照片排布，右栏纸张与打字机；V4 的 12 款卡片主题、5 款纹理纸、8 种边框、晾照片、背景照片、字号自动、署名都保留；.md 可附带照片和版式；去掉小红书版（已独立为 xhs.zenmind.club）</div>
         <div><b>V4.6</b>三页统一顶栏、拖入 / 粘贴插图、键盘微调</div>

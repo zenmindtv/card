@@ -254,7 +254,12 @@ const CardLayer = (function () {
       if (e.button) return;
       const p = pt(e, cv); let it = cur1(), h = handle(it, p);
       if (h) drag = h === 's' ? { m: 's', it, d0: Math.hypot(p[0] - it.x, p[1] - it.y) || 1, w: it.w, h: it.h, size: it.size } : { m: 'r', it };
-      else { it = hit(p); select(it ? it.id : null); if (it && !fixed(it)) drag = { m: 'm', it, ox: p[0] - it.x, oy: p[1] - it.y }; }
+      else {
+        it = hit(p);
+        // 白板：点到空白或文字，就回去改文字，光标放在点的地方
+        if (!it) { e.preventDefault(); select(null); textAt(e); return; }
+        select(it.id); if (!fixed(it)) drag = { m: 'm', it, ox: p[0] - it.x, oy: p[1] - it.y };
+      }
       if (drag) { drag.moved = false; cv.setPointerCapture(e.pointerId); }
       e.preventDefault();
     });
@@ -268,7 +273,7 @@ const CardLayer = (function () {
       redraw(); propVals();
     });
     cv.addEventListener('pointerup', () => { if (drag && drag.moved) commit(); drag = null; });
-    cv.addEventListener('dblclick', e => { if (!hit(pt(e, cv))) { setEdit('text'); toast('回到写字。要再摆照片，点顶栏的「摆照片」。'); } });
+
   }
   function select(id) { sel = id; redraw(); panel(); }
 
@@ -342,7 +347,7 @@ const CardLayer = (function () {
       </div>
       <div class="sub">添加</div>
       <div class="lyadd"><button class="btn dark" id="lyUp">＋ 照片</button><button class="btn" id="lyTx">＋ 文字贴</button></div>
-      <p class="note" style="margin-top:8px">照片也可以直接拖到纸上，或 <kbd>Ctrl</kbd>+<kbd>V</kbd> 粘贴。大照片自动缩到长边 1600 像素，只在本机处理。</p>
+      <p class="note" style="margin-top:8px">在纸上点照片或文字贴就能选中、拖动；也可以直接把照片拖到纸上，或 <kbd>Ctrl</kbd>+<kbd>V</kbd> 粘贴。大照片自动缩到长边 1600 像素，只在本机处理。</p>
       <div class="sub">纸上的照片与文字贴 <b id="lyCount"></b></div>
       <div class="lylist" id="lyList"></div>
       <div id="lyProps"></div>
@@ -399,7 +404,7 @@ const CardLayer = (function () {
     $('#lyList').innerHTML = l.items.length ? l.items.slice().reverse().map(it => `<button data-id="${it.id}" class="${it.id === sel ? 'on' : ''}${it.front ? '' : ' back'}" title="${it.type === 'photo' ? '照片' : '文字贴'}${it.front ? '' : '（在文字后面）'}">${thumb(it)}</button>`).join('') : '<div class="lyempty">还没有照片。点「＋ 照片」，或把照片拖到纸上。</div>';
     const it = cur1();
     if (!it) {
-      P.innerHTML = `<div class="lykeys"><kbd>拖动</kbd><span>移动</span><kbd>右下圆点</kbd><span>缩放</span><kbd>上方圆点</kbd><span>旋转（Shift 每次 15°）</span><kbd>← ↑ → ↓</kbd><span>微调，Shift 走得多</span><kbd>Ctrl D</kbd><span>复制</span><kbd>Delete</kbd><span>删除</span><kbd>Ctrl Z</kbd><span>撤销</span><kbd>双击空白</kbd><span>回到写字</span></div>`;
+      P.innerHTML = `<div class="lykeys"><kbd>拖动</kbd><span>移动</span><kbd>右下圆点</kbd><span>缩放</span><kbd>上方圆点</kbd><span>旋转（Shift 每次 15°）</span><kbd>← ↑ → ↓</kbd><span>微调，Shift 走得多</span><kbd>Ctrl D</kbd><span>复制</span><kbd>Delete</kbd><span>删除</span><kbd>Ctrl Z</kbd><span>撤销</span><kbd>点文字或空白</kbd><span>回去改文字</span></div>`;
       return;
     }
     const isP = it.type === 'photo';
@@ -500,12 +505,33 @@ const CardLayer = (function () {
     return false;
   }
   /** 写字时点到了压在文字上面的照片：切到摆照片并选中它 */
+  /** 文字上有没有点到字（垫在文字下面的照片，点到字时让给文字） */
+  function onText(e) {
+    for (const el of $('#wy').children) {
+      const t = el.textContent.replace(/\u200b/g, '').trim(); if (!t && el.tagName !== 'HR') continue;
+      for (const r of el.getClientRects()) if (e.clientX >= r.left - 4 && e.clientX <= r.right + 4 && e.clientY >= r.top && e.clientY <= r.bottom) return true;
+    }
+    return false;
+  }
+  /** 写字时点到照片或文字贴：选中它，按住就能直接拖 */
   function grab(e) {
     if (!cur || !cur.layer || !ly().items.length) return false;
     const f = $('#lyFront'); if (!f) return false;
     const r = f.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return false;
-    const it = hit(pt(e, f), true); if (!it) return false;
-    setEdit('photo'); select(it.id); return true;
+    const p = pt(e, f);
+    let it = hit(p, true);
+    if (!it && !onText(e)) it = hit(p);
+    if (!it) return false;
+    setEdit('photo'); select(it.id);
+    if (!fixed(it)) { drag = { m: 'm', it, ox: p[0] - it.x, oy: p[1] - it.y, moved: false }; try { f.setPointerCapture(e.pointerId); } catch {} }
+    return true;
+  }
+  /** 回到改文字，光标放在点的位置 */
+  function textAt(e) {
+    setEdit('text');
+    const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+    const wy = $('#wy');
+    if (r && wy.contains(r.startContainer)) { const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
   }
   /** 打开另一张卡片 */
   function open() { cur.layer = norm(cur.layer); sel = null; resetHist(); fitDims(); syncSide(); redraw(); }

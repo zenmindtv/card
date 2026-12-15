@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>card V5.1 · 文字卡片与照片拼贴</title>
+<title>card V5.2 · 文字卡片与照片拼贴</title>
 <meta name="description" content="把文字和照片摆在一张纸上：文字卡片、照片拼贴、晾照片，导出 PNG、PDF 或 Markdown。文字和照片只在本机处理。">
 <meta name="theme-color" content="#f3f1ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
@@ -80,7 +80,7 @@ kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(
 body.drawer-open .drawer{margin-left:0}
 .panel{width:var(--insp);border-left:1px solid var(--line);padding:16px 16px 40px;margin-right:calc(-1 * var(--insp))}
 body.panel-open .panel{margin-right:0}
-.desk{flex:1;min-width:0;overflow:auto;position:relative;background:var(--desk);padding:76px 20px 50vh}
+.desk{flex:1;min-width:0;overflow:auto;position:relative;background:var(--desk);padding:76px 20px 60px}
 .desk::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.35),transparent 60%)}
 
 /* 工具条 */
@@ -101,7 +101,7 @@ body.panel-open .panel{margin-right:0}
 .hlpop button[data-hl=yellow]{background:#f6e27a}.hlpop button[data-hl=green]{background:#b9e6a8}.hlpop button[data-hl=blue]{background:#b5d8f7}.hlpop button[data-hl=pink]{background:#f7c0d4}.hlpop button[data-hl=orange]{background:#f8c99a}
 .hlpop .hlnone{white-space:nowrap;width:auto!important;border-radius:999px!important;padding:0 8px!important;font-size:11px;background:var(--well)!important;box-shadow:none}
 body.typing .toolbar{opacity:.12}body.typing .toolbar:hover{opacity:1}
-/* V5.1（同 Letter V3.3）：格式栏跟着导轨，停在字头下方，半透明，鼠标移上去恢复 */
+/* V5.2（同 Letter V3.3）：格式栏跟着导轨，停在字头下方，半透明，鼠标移上去恢复 */
 .toolbar.float{position:fixed;margin:0;z-index:7;width:max-content;transform:translateX(-50%);transition:opacity .4s,top .14s ease-out,left .14s ease-out;opacity:.38}
 .toolbar.float:hover,.toolbar.float:focus-within{opacity:1}
 .toolbar .fsz{display:flex;align-items:center}
@@ -312,7 +312,7 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
 .phpop .pp-b button.danger{color:var(--acc);border-color:#f0c4b8}
 .phpop .pp-tip{color:var(--faint);margin-top:9px;line-height:1.45}
 
-/* ========== card V5.1：左栏文字 / 照片两页、照片层、摆照片工具条 ========== */
+/* ========== card V5.2：左栏文字 / 照片两页、照片层、摆照片工具条 ========== */
 details.dfold>summary{list-style:none;cursor:pointer}details.dfold>summary::-webkit-details-marker{display:none}
 details.dfold>summary h2::after{content:" ▾";color:var(--faint);font-size:11px}details.dfold:not([open])>summary h2::after{content:" ▸"}
 details.dfold:not([open])>summary{margin-bottom:0}
@@ -440,10 +440,10 @@ body.photomode .toolbar #tools{display:none}body.photomode .toolbar #lyTools{dis
 <body class="panel-open">
 <header class="top">
   <button class="ib" id="btnDrawer" title="卡片夹 · 文字 · 照片"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div class="brand"><i></i><span>card</span><small>V5.1</small></div>
+  <div class="brand"><i></i><span>card</span><small>V5.2</small></div>
   <a class="guide" id="btnGuide" href="guide.html" target="_blank" rel="noopener" title="使用说明（在新窗口打开）"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg><span>使用说明</span></a>
   <div class="doc"><input id="title" placeholder="未命名卡片" maxlength="60"><span class="dot"></span><span id="saveState">已自动保存</span></div>
-  <div class="seg" id="modeSeg"><button data-mode="write" data-edit="text" class="on" title="在纸上写字（Ctrl+J 切换）">写字</button><button data-mode="write" data-edit="photo" title="在纸上摆照片和文字贴（Ctrl+J 切换）">摆照片</button><button data-mode="md" title="Markdown 原文（Ctrl+E）">Markdown</button></div>
+  <div class="seg" id="modeSeg"><button data-mode="write" class="on" title="卡片：点文字改文字，点照片改照片">卡片</button><button data-mode="md" title="Markdown 原文（Ctrl+E）">Markdown</button></div>
   <button class="btn" id="btnCopy" title="把第一页复制成图片，可直接粘贴到微信、小红书等"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0014.5 4h-9A1.5 1.5 0 004 5.5v9A1.5 1.5 0 005.5 16H8"/></svg><span class="tx">复制图片</span></button>
   <div class="menu" id="exportMenu">
     <button class="btn dark" id="btnExport"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="tx">导出</span></button>
@@ -569,18 +569,7 @@ body.photomode .toolbar #tools{display:none}body.photomode .toolbar #lyTools{dis
     <div class="decors" id="decors"></div>
     <div class="sub">尺寸</div>
     <div class="formats" id="formats"></div>
-    <div class="sub" style="margin-top:28px;padding-top:18px;border-top:1px solid var(--line)">输入方式</div>
-    <div class="seg" id="segInput"><button data-v="typewriter">打字机</button><button data-v="plain">直接输入</button></div>
-    <p class="cp-tip" id="inputTip"></p>
-    <div id="twBox">
-    <div class="sub">打字机字头 <b id="vHead"></b></div>
-    <div class="heads" id="heads"></div>
-    <div class="sub">打字声</div>
-    <div class="seg" id="segSound"></div>
-    <div class="sub">音量 <b id="vVol"></b></div>
-    <input type="range" id="vol" min="0" max="1" step="0.05">
-    </div>
-    <details class="cheat"><summary>快捷写法（直接打出来就会变样）</summary>
+    <details class="cheat" style="margin-top:28px"><summary>快捷写法（直接打出来就会变样）</summary>
       <div class="keys">
         <code># 标题</code><span>大标题</span>
         <code>## 小标题</code><span>小标题</span>
@@ -605,8 +594,7 @@ body.photomode .toolbar #tools{display:none}body.photomode .toolbar #lyTools{dis
         <kbd>Ctrl S</kbd><span>存进保存文件夹（.md）</span>
         <kbd>Ctrl D</kbd><span>导入 .md</span>
         <kbd>Ctrl N</kbd><span>新卡片（网页里用 Alt N）</span>
-        <kbd>Ctrl E</kbd><span>写字 ⇄ Markdown</span>
-        <kbd>Ctrl J</kbd><span>写字 ⇄ 摆照片</span>
+        <kbd>Ctrl E</kbd><span>卡片 ⇄ Markdown</span>
         <kbd>Ctrl P</kbd><span>打印</span>
         <kbd>Ctrl .</kbd><span>进入 / 退出禅定模式</span>
         <kbd>Esc</kbd><span>退出专注 / 禅定</span>
@@ -619,8 +607,7 @@ body.photomode .toolbar #tools{display:none}body.photomode .toolbar #lyTools{dis
 <div class="status" id="status">
   <span>字数 <b id="wc">0</b></span>
   <span class="sep"></span>
-  <button id="btnSound" title="打字声（开 / 关）">声音</button>
-  <button id="btnTimer" title="定时自由写作：点一下开始，再点切换">计时</button>
+    <button id="btnTimer" title="定时自由写作：点一下开始，再点切换">计时</button>
   <button id="btnFocus" title="隐藏其它，只留纸和字（Esc 退出）">专注</button>
   <button id="btnZen" title="禅定：全屏、暗室、只亮当前这一段，伴雨声 / 海浪 / 篝火（Esc 退出）">禅定</button>
 </div>
@@ -647,18 +634,18 @@ body.photomode .toolbar #tools{display:none}body.photomode .toolbar #lyTools{dis
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,.json,text/markdown,text/plain,application/json" hidden>
 <style id="pageRule"></style>
 
-<script src="vendor/marked.min.js?v=5.1"></script>
-<script src="textures.js?v=5.1"></script>
-<script src="decor.js?v=5.1"></script>
-<script src="heads.js?v=5.1"></script>
-<script src="sound.js?v=5.1"></script>
-<script src="photos.js?v=5.1"></script>
-<script src="card-md.js?v=5.1"></script>
-<script src="card-themes.js?v=5.1"></script>
-<script src="card-tex.js?v=5.1"></script>
-<script src="photo-frames.js?v=5.1"></script>
-<script src="layer.js?v=5.1"></script>
-<script src="app.js?v=5.1"></script>
-<script src="export.js?v=5.1"></script>
+<script src="vendor/marked.min.js?v=5.2"></script>
+<script src="textures.js?v=5.2"></script>
+<script src="decor.js?v=5.2"></script>
+<script src="heads.js?v=5.2"></script>
+<script src="sound.js?v=5.2"></script>
+<script src="photos.js?v=5.2"></script>
+<script src="card-md.js?v=5.2"></script>
+<script src="card-themes.js?v=5.2"></script>
+<script src="card-tex.js?v=5.2"></script>
+<script src="photo-frames.js?v=5.2"></script>
+<script src="layer.js?v=5.2"></script>
+<script src="app.js?v=5.2"></script>
+<script src="export.js?v=5.2"></script>
 </body>
 </html>
