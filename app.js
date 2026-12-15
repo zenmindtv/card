@@ -650,12 +650,13 @@ function applyWritePaper() {
   fitStage();
   scheduleMarkers();
 }
+const WRITE_W = 800;   // 写字时纸在屏幕上的宽度（像素）
 function fitStage() {
   const s = cur.s, F = FORMATS[s.format] || FORMATS.a4;
   const avail = $('#desk').clientWidth - 40;
-  // V5.1：写字时纸放大到铺满中间的宽度，字看得清（只是放大显示，排版和导出不变）；
+  // V5.1：写字时纸放大到约 800 像素宽（再宽就不适合写字了），字看得清（只是放大显示，排版和导出不变）；
   // 摆照片时整张放进窗口，一眼看到成品
-  if (edit === 'text') scale = Math.max(.3, Math.min(2.2, avail / F.w));
+  if (edit === 'text') scale = Math.max(.3, Math.min(avail, WRITE_W) / F.w);
   else scale = Math.max(.3, Math.min(1.15, avail / F.w, F.social ? ($('#desk').clientHeight - 150) / F.h : 9));
   const wrap = $('#sheetWrap'), box = $('#sheetBox');
   if (mode === 'md') { wrap.style.transform = 'none'; wrap.style.width = ''; box.style.width = ''; box.style.height = ''; return; }
