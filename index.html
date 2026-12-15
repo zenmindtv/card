@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>card V5.0 · 文字卡片与照片拼贴</title>
+<meta name="description" content="把文字和照片摆在一张纸上：文字卡片、照片拼贴、晾照片，导出 PNG、PDF 或 Markdown。文字和照片只在本机处理。">
+<meta name="theme-color" content="#f3f1ed">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"LT NotoSerifSC";src:url(fonts/NotoSerifSC.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT NotoSansSC";src:url(fonts/NotoSansSC.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT LXGWWenKai";src:url(fonts/LXGWWenKai.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT ChironGoRound";src:url(fonts/ChironGoRound.woff) format("woff");font-display:block}
+@font-face{font-family:"LT ZCOOLKuaiLe";src:url(fonts/ZCOOLKuaiLe.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT LongCang";src:url(fonts/LongCang.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT Yozai";src:url(fonts/Yozai.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT Xiaolai";src:url(fonts/Xiaolai.woff2) format("woff2");font-display:block}
+@font-face{font-family:"LT Caveat";src:url(fonts/Caveat.woff2) format("woff2");font-weight:400 700;font-display:block}
+@font-face{font-family:"LT Lora";src:url(fonts/Lora.woff) format("woff");font-weight:400 700;font-display:block}
+@font-face{font-family:"LT Lora";src:url(fonts/Lora-Italic.woff) format("woff");font-weight:400 700;font-style:italic;font-display:block}
+@font-face{font-family:"LT Crimson";src:url(fonts/CrimsonText.woff) format("woff");font-display:block}
+@font-face{font-family:"LT Crimson";src:url(fonts/CrimsonText-Bold.woff) format("woff");font-weight:700;font-display:block}
+@font-face{font-family:"LT Crimson";src:url(fonts/CrimsonText-Italic.woff) format("woff");font-style:italic;font-display:block}
+@font-face{font-family:"LT Anonymous";src:url(fonts/AnonymousPro.woff) format("woff");font-display:block}
+@font-face{font-family:"LT Anonymous";src:url(fonts/AnonymousPro-Bold.woff) format("woff");font-weight:700;font-display:block}
+@font-face{font-family:"LT Anonymous";src:url(fonts/AnonymousPro-Italic.woff) format("woff");font-style:italic;font-display:block}
+@font-face{font-family:"LT LXGWMarker";src:url(fonts/LXGWMarkerGothic.woff) format("woff");font-display:block}
+@font-face{font-family:"LT MaShanZheng";src:url(fonts/MaShanZheng.woff) format("woff");font-display:block}
+@font-face{font-family:"LT ZhiMangXing";src:url(fonts/ZhiMangXing.woff) format("woff");font-display:block}
+@font-face{font-family:"LT EBGaramond";src:url(fonts/EBGaramond.woff) format("woff");font-weight:400 800;font-display:block}
+@font-face{font-family:"LT EBGaramond";src:url(fonts/EBGaramond-Italic.woff) format("woff");font-weight:400 800;font-style:italic;font-display:block}
+@font-face{font-family:"LT Playfair";src:url(fonts/Playfair.woff) format("woff");font-weight:400 900;font-display:block}
+@font-face{font-family:"LT Playfair";src:url(fonts/Playfair-Italic.woff) format("woff");font-weight:400 900;font-style:italic;font-display:block}
+@font-face{font-family:"LT SpecialElite";src:url(fonts/SpecialElite.woff) format("woff");font-display:block}
+
+:root{--bg:#f3f1ed;--panel:#fcfbf9;--ink:#1d1c1a;--muted:#77726a;--faint:#a7a196;--line:#e7e3dc;--line2:#d9d3c8;--well:#e8e4dd;--acc:#d9472b;--acc-soft:#fbe8e2;--desk:#e6e1d8;--top:56px;--drawer:304px;--insp:304px;
+  --sh:0 1px 2px rgba(30,20,10,.05),0 8px 24px rgba(30,20,10,.06)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:13px/1.5 -apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 顶栏 */
+.top{height:var(--top);display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--panel);position:relative;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font:600 16px/1 "Songti SC","STSong","LT NotoSerifSC",Georgia,serif;letter-spacing:.04em;white-space:nowrap}
+.brand i{width:22px;height:22px;border-radius:5px;background:var(--ink);position:relative;overflow:hidden}
+.brand i::before{content:"";position:absolute;left:5px;top:7px;width:12px;height:9px;border-radius:1.5px;background:#fcfbf9;transform:rotate(-8deg)}
+.brand i::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:var(--acc);right:-3px;top:-3px}
+.brand small{font:500 11px/1 -apple-system,sans-serif;color:var(--faint);letter-spacing:0;border:1px solid var(--line2);border-radius:999px;padding:3px 7px}
+.guide{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 9px;border:1px solid var(--line2);border-radius:999px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .12s,border-color .12s}
+.guide:hover{background:#faf6ee;border-color:var(--ink)}
+.guide .i{width:16px;height:16px}
+.doc{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;gap:10px;color:var(--muted);font-size:12px;white-space:nowrap}
+.doc input{border:1px solid transparent;background:none;border-radius:8px;padding:5px 8px;font-weight:600;font-size:14px;color:var(--ink);text-align:center;width:min(320px,40vw);transition:border-color .12s,background .12s}
+.doc input:hover{border-color:var(--line2)}.doc input:focus{outline:0;border-color:var(--ink);background:#fff}
+.doc .dot{width:3px;height:3px;border-radius:50%;background:var(--faint)}
+.ib{width:36px;height:36px;border-radius:9px;border:1px solid transparent;background:none;display:grid;place-items:center;color:var(--muted)}
+.ib:hover{background:var(--well);color:var(--ink)}.ib.on{background:var(--ink);color:#fff}
+.btn{height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line2);background:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .12s,border-color .12s}
+.btn:hover{border-color:var(--ink)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}.btn.dark:hover{background:#000}
+.seg{display:flex;background:var(--well);border-radius:9px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;border-radius:7px;height:28px;padding:0 12px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.menu{position:relative}
+.menu .pop{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:6px;min-width:240px;display:none;z-index:50}
+.menu.open .pop{display:block}
+.menu .pop button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:20px;border:0;background:none;padding:9px 10px;border-radius:8px;text-align:left;font-size:13px}
+.menu .pop button:hover{background:var(--bg)}
+.menu .pop button span{color:var(--faint);font-size:11px}
+.menu .pop hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+kbd{font:11px ui-monospace,Menlo,monospace;padding:1px 6px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;background:#fff;color:var(--ink);white-space:nowrap}
+
+/* 主区 */
+.main{height:calc(100% - var(--top));display:flex;position:relative}
+.drawer,.panel{flex:none;background:var(--panel);overflow:auto;transition:margin .2s}
+.drawer{width:var(--drawer);border-right:1px solid var(--line);margin-left:calc(-1 * var(--drawer));padding:14px}
+body.drawer-open .drawer{margin-left:0}
+.panel{width:var(--insp);border-left:1px solid var(--line);padding:16px 16px 40px;margin-right:calc(-1 * var(--insp))}
+body.panel-open .panel{margin-right:0}
+.desk{flex:1;min-width:0;overflow:auto;position:relative;background:var(--desk);padding:76px 20px 50vh}
+.desk::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.35),transparent 60%)}
+
+/* 工具条 */
+.toolbar{position:sticky;top:8px;margin:-64px auto 24px;transition:opacity .4s;z-index:5;display:flex;justify-content:center;pointer-events:none}
+.toolbar .bar{pointer-events:auto;display:flex;gap:2px;background:rgba(252,251,249,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:var(--sh);flex-wrap:wrap;justify-content:center}
+.toolbar button{height:30px;min-width:32px;padding:0 8px;border:0;background:none;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);display:grid;place-items:center}
+.toolbar button:hover{background:var(--well);color:var(--ink)}
+.toolbar .sep{width:1px;background:var(--line);margin:5px 3px}
+.toolbar svg.ti{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.toolbar button{min-width:30px;padding:0 7px}
+.hlwrap{position:relative;display:flex}
+.hlwrap .hlbtn{padding:0 5px 0 7px;border-radius:8px 0 0 8px}
+.hlwrap .hlcaret{min-width:16px;padding:0 3px;font-size:9px;border-radius:0 8px 8px 0}
+.hlsw{padding:0 4px;border-radius:3px;background:#f6e27a;color:var(--ink)}
+.hlpop{display:none;position:absolute;top:36px;left:-6px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:6px;gap:5px;z-index:20;align-items:center}
+.hlwrap.open .hlpop{display:flex}
+.hlpop button{width:22px!important;min-width:22px!important;height:22px!important;padding:0!important;border-radius:50%!important;border:2px solid #fff!important;box-shadow:0 0 0 1px var(--line2)}
+.hlpop button[data-hl=yellow]{background:#f6e27a}.hlpop button[data-hl=green]{background:#b9e6a8}.hlpop button[data-hl=blue]{background:#b5d8f7}.hlpop button[data-hl=pink]{background:#f7c0d4}.hlpop button[data-hl=orange]{background:#f8c99a}
+.hlpop .hlnone{white-space:nowrap;width:auto!important;border-radius:999px!important;padding:0 8px!important;font-size:11px;background:var(--well)!important;box-shadow:none}
+body.typing .toolbar{opacity:.12}body.typing .toolbar:hover{opacity:1}
+
+
+/* 纸 */
+#sheetBox{margin:0 auto;position:relative}
+#sheetWrap{transform-origin:0 0;position:absolute;left:0;top:0}
+#writePaper{position:relative;box-shadow:0 1px 1px rgba(40,30,20,.08),0 10px 30px rgba(40,30,20,.12)}
+#wy{outline:0;caret-color:var(--acc);min-height:200px;white-space:pre-wrap;overflow-wrap:break-word}
+#wy:empty::before,#wy>p:only-child:has(br:only-child)::before{content:"写点什么，或直接粘贴一段文字……";opacity:.32;position:absolute;pointer-events:none;letter-spacing:.08em}
+#wy ::selection{background:rgba(217,71,43,.2)}
+#pbreaks{position:absolute;left:0;top:0;right:0;height:0;pointer-events:none}
+.pbreak{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed rgba(120,100,70,.45)}
+.pbreak span{position:absolute;right:8px;top:-10px;background:rgba(255,255,255,.85);border:1px solid rgba(120,100,70,.3);border-radius:999px;font:600 10px/1 -apple-system,"PingFang SC",sans-serif;color:#7a6a52;padding:4px 8px;letter-spacing:.05em}
+#mdBox{display:none;max-width:860px;margin:0 auto;background:#fffdf9;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+body.mdmode #mdBox{display:block}
+body.mdmode #sheetBox,body.mdmode .toolbar{display:none}
+.mdbar{z-index:3;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--muted);position:sticky;top:0}
+#ed{display:block;width:100%;min-height:500px;border:0;outline:0;resize:none;background:transparent;padding:22px 26px;font:14px/1.85 ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;color:var(--ink);white-space:pre-wrap;overflow:hidden}
+
+/* 状态栏 */
+.status{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:rgba(252,251,249,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;box-shadow:var(--sh);z-index:15;font-size:12px;color:var(--muted);white-space:nowrap}
+.status b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.status button{border:0;background:none;border-radius:999px;height:28px;padding:0 10px;font-size:12px;font-weight:600;color:var(--muted)}
+.status button:hover{background:var(--well);color:var(--ink)}
+.status button.on{background:var(--ink);color:#fff}
+.status .sep{width:1px;height:16px;background:var(--line2);margin:0 4px}
+body.focus .top{opacity:.08;transition:opacity .3s}body.focus .top:hover{opacity:1}
+body.focus .toolbar,body.focus .drawer,body.focus .panel{display:none}
+body.focus .status{opacity:.35;transition:opacity .3s}body.focus .status:hover{opacity:1}
+
+/* 信件夹 */
+.dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dh h2{font-size:15px;margin:0}
+.dacts{display:flex;gap:6px;margin-bottom:14px}.dacts .btn{flex:1;justify-content:center}
+.fsbox{display:flex;align-items:center;gap:9px;margin-top:12px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.fsbox .fsic{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.4}
+.fsbox.on .fsic{stroke:var(--acc)}
+.fsbox .fst{flex:1;min-width:0;line-height:1.35}.fsbox .fst b{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsbox .fst small{display:block;color:var(--faint);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsbox .btn{height:28px;padding:0 10px;font-size:12px}
+.docs{display:flex;flex-direction:column;gap:6px}
+.docs .it{position:relative;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 30px 10px 12px;cursor:pointer;transition:border-color .12s}
+.docs .it:hover{border-color:var(--line2)}.docs .it.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.docs .it b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.docs .it p{margin:3px 0 0;font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.docs .it time{display:block;font-size:11px;color:var(--faint);margin-top:4px}
+.docs .it .x{position:absolute;right:6px;top:6px;width:22px;height:22px;border:0;border-radius:6px;background:none;color:var(--faint);font-size:15px;line-height:1;opacity:0}
+.docs .it:hover .x{opacity:1}.docs .it .x:hover{background:var(--well);color:var(--acc)}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin:14px 0 0}
+.dsec{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.dsh{font-size:15px;font-weight:700;margin-bottom:2px;display:flex;justify-content:space-between;align-items:baseline}
+.dsh b{font-size:12px;font-weight:500;color:var(--faint)}
+.drawer .sub:first-of-type{margin-top:12px}
+.docs{max-height:232px;overflow:auto}
+.drawer .fonts{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.drawer .fonts .grp{grid-column:1/-1;margin:6px 0 0}
+.drawer .fonts button{flex-direction:column;align-items:flex-start;gap:1px;padding:6px 9px}
+.drawer .fonts button span{font-size:15px;max-width:100%}
+.drawer .fonts button em{font-size:10px}
+.lt-deckle#writePaper{box-shadow:none!important}
+#sheetWrap:has(.lt-deckle){filter:drop-shadow(0 6px 14px rgba(40,30,20,.16)) drop-shadow(0 1px 1px rgba(40,30,20,.1))}
+#sheetWrap:has(.lt-torn){filter:drop-shadow(0 1.6px 0 rgba(70,45,20,.42)) drop-shadow(0 3px 3px rgba(50,32,12,.22)) drop-shadow(0 12px 20px rgba(40,28,14,.2))}
+/* 纸边细线导航 */
+#olnav{position:fixed;z-index:6;display:none;width:34px}
+#olnav.show{display:block}
+#olnav .strip{display:flex;flex-direction:column;align-items:flex-end;gap:var(--olgap,6px);padding:8px 6px;max-height:100%;overflow:hidden;cursor:pointer}
+#olnav .strip i{display:block;height:2px;border-radius:2px;background:rgba(60,52,40,.28);transition:background .2s,width .2s;flex:none}
+#olnav .strip i.h1{height:3px;background:rgba(60,52,40,.5)}#olnav .strip i.h2{height:2.5px;background:rgba(60,52,40,.42)}
+#olnav .strip i.on{background:var(--acc)}
+#olnav .strip b{display:block;width:16px;height:0;border-top:1px dashed rgba(60,52,40,.35);margin:2px 0}
+#olnav .card{position:absolute;left:0;top:0;width:260px;max-height:min(70vh,560px);overflow:auto;background:rgba(252,251,249,.97);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:10px 8px;opacity:0;pointer-events:none;transform:translateX(-6px);transition:opacity .18s,transform .18s}
+#olnav:hover .card,#olnav.pin .card{opacity:1;pointer-events:auto;transform:none}
+#olnav .ch{font-size:13px;font-weight:700;padding:2px 8px 6px;display:flex;justify-content:space-between}
+#olnav .ch b{font-weight:500;color:var(--faint);font-size:11px}
+body.zen #olnav,body.mdmode #olnav,body.focus #olnav{display:none!important}
+.outline{display:flex;flex-direction:column;gap:1px;margin-top:8px}
+.outline button{display:flex;align-items:baseline;gap:8px;border:0;background:none;text-align:left;padding:5px 8px;border-radius:7px;font-size:12px;color:var(--muted);line-height:1.45;width:100%}
+.outline button:hover{background:var(--well);color:var(--ink)}
+.outline button.on{background:var(--acc-soft);color:var(--ink)}
+.outline button i{font-style:normal;flex:none;width:18px;font-size:10px;font-weight:700;color:var(--faint)}
+.outline button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.outline .h1{color:var(--ink);font-weight:700;font-size:13px}
+.outline .h2{color:var(--ink);font-weight:600;padding-left:14px}
+.outline .h3{padding-left:22px;font-weight:600}
+.outline .pb{font-size:10px;color:var(--faint);letter-spacing:.08em;padding:6px 8px 2px;border-top:1px dashed var(--line2);margin-top:4px}
+.outline .empty{font-size:12px;color:var(--faint);padding:6px 8px}
+
+/* 设置面板 */
+.sub{font-size:12px;font-weight:700;margin:22px 0 9px;display:flex;justify-content:space-between;align-items:baseline}
+.sub:first-child{margin-top:0}.sub b{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.papers{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.papers button{border:0;padding:0;background:none;display:flex;flex-direction:column;gap:5px;align-items:center;font-size:11px;color:var(--muted);font-weight:600}
+.papers .sw{width:100%;aspect-ratio:3/4;border-radius:6px;border:1px solid rgba(0,0,0,.08);box-shadow:0 1px 2px rgba(0,0,0,.06);background-repeat:repeat}
+.papers button.on{color:var(--ink)}.papers button.on .sw{outline:2px solid var(--ink);outline-offset:2px}
+.decors{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.decors button{border:0;padding:0;background:none;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:11px;color:var(--muted);font-weight:600}
+.decors .sw{width:100%;aspect-ratio:3/4;border-radius:5px;border:1px solid rgba(0,0,0,.08);background-color:#f6f0e1;background-repeat:no-repeat}
+.decors button.on{color:var(--ink)}.decors button.on .sw{outline:2px solid var(--ink);outline-offset:2px}
+.heads{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.heads button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--ink)}
+.heads button svg{width:100%;height:46px}
+.heads button em{font-style:normal;font-size:10px;color:var(--faint);font-weight:500;line-height:1.3;text-align:center}
+.heads button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+#segSound{flex-wrap:wrap}
+.formats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.formats button{border:1px solid var(--line2);background:#fff;border-radius:10px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:7px;font-size:11px;font-weight:600;color:var(--muted)}
+.formats button i{display:block;border:1.5px solid currentColor;border-radius:2px}
+.formats button.on{border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.fonts{display:flex;flex-direction:column;gap:4px}
+.fonts .grp{font-size:11px;color:var(--faint);margin:8px 0 2px;font-weight:600}.fonts .grp:first-child{margin-top:0}
+.fonts button{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;text-align:left}
+.fonts button span{font-size:18px;line-height:1.3;white-space:nowrap;overflow:hidden}
+.fonts button em{font-style:normal;font-size:11px;color:var(--faint);white-space:nowrap}
+.fonts button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.colors{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.colors button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2);padding:0}
+.colors button.on{box-shadow:0 0 0 2px var(--ink)}
+.colors .pick{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;border:1px dashed var(--line2);border-radius:999px;padding:2px 8px 2px 3px}
+.colors .pick input{width:22px;height:22px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
+.colors .pick input::-webkit-color-swatch-wrapper{padding:0}.colors .pick input::-webkit-color-swatch{border:1px solid rgba(0,0,0,.15);border-radius:50%}
+.materials{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.materials button{border:0;padding:0;background:none;display:flex;flex-direction:column;gap:4px;align-items:center;font-size:11px;color:var(--muted);font-weight:600}
+.materials .sw{width:100%;height:46px;border-radius:6px;border:1px solid rgba(0,0,0,.08);box-shadow:inset 0 0 12px rgba(0,0,0,.06)}
+.materials button.on{color:var(--ink)}.materials button.on .sw{outline:2px solid var(--ink);outline-offset:2px}
+#rules button{padding:0 6px}
+.chk{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-top:16px;cursor:pointer}.chk input{accent-color:var(--ink);width:16px;height:16px}
+details.cheat{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+details.cheat summary{cursor:pointer;font-size:12px;font-weight:700;list-style:none}
+details.cheat summary::before{content:"▸ ";color:var(--faint)}details.cheat[open] summary::before{content:"▾ "}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;font-size:12px;color:var(--muted);align-items:center;margin-top:10px}
+.keys code{font:11px ui-monospace,Menlo,monospace;background:var(--well);border-radius:5px;padding:2px 6px;color:var(--ink);white-space:nowrap}
+
+/* 禅定模式 */
+body.zen .top,body.zen .toolbar,body.zen .drawer,body.zen .panel,body.zen .status{display:none!important}
+body.zen .main{height:100%}
+body.zen .desk{background:radial-gradient(ellipse at 50% 38%,#2b2a27 0%,#191816 55%,#0e0d0c 100%);padding-top:22vh;transition:background 1s}
+body.zen .desk::before{background:radial-gradient(ellipse at 50% 42%,rgba(255,236,200,.10),transparent 58%);animation:zen-breathe 9s ease-in-out infinite}
+@keyframes zen-breathe{0%,100%{opacity:.45}50%{opacity:1}}
+body.zen #writePaper{box-shadow:0 30px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03)}
+body.zen #pbreaks{display:none}
+body.zen #wy>*{transition:opacity .5s ease,filter .5s ease}
+body.zen #wy>*:not(.zen-cur){opacity:.22;filter:blur(.3px)}
+#zenHud{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;align-items:center;padding:16px 22px;color:rgba(255,240,215,.55);font-size:12px;letter-spacing:.12em;z-index:30;opacity:0;transition:opacity .8s;pointer-events:none}
+body.zen #zenHud{display:flex}
+body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
+#zenHud .zr{display:flex;align-items:center;gap:8px}
+#zenHud button{border:1px solid rgba(255,240,215,.25);background:none;color:inherit;border-radius:999px;padding:4px 12px;font-size:12px;letter-spacing:.1em}
+#zenHud button.on{background:rgba(255,240,215,.16);color:#fff}
+#zenHud .zamb{display:flex;gap:4px;margin-right:6px}
+#zenHud button:hover{color:#fff;border-color:rgba(255,240,215,.5)}
+/* 其它 */
+#measure{position:absolute;left:-30000px;top:0;visibility:hidden;pointer-events:none}
+#printRoot{display:none}
+#toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;box-shadow:0 12px 32px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;z-index:80;max-width:min(90vw,560px);text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#busy{position:fixed;inset:0;background:rgba(243,241,237,.6);backdrop-filter:blur(2px);display:none;place-items:center;z-index:90;font-weight:600}
+#busy.show{display:grid}
+#busy div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 20px;box-shadow:var(--sh)}
+
+@media (max-width:860px){
+  .drawer,.panel{position:absolute;top:0;bottom:0;z-index:12;box-shadow:var(--sh)}
+  .drawer{left:0}.panel{right:0}
+  .brand span,.brand small,.doc .dot,#saveState,.guide span{display:none}
+  .guide{padding:0 7px}
+  .desk{padding-left:10px;padding-right:10px}
+  .btn .tx{display:none}
+  .toolbar .bar{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;justify-content:flex-start}
+  .toolbar .bar::-webkit-scrollbar{display:none}
+  .toolbar button{flex:none}
+  .doc input{width:100%}
+  .status{bottom:max(10px,env(safe-area-inset-bottom))}
+}
+
+/* ========== 纸张与排版：页面与导出共用（导出时会整段复制进图片） ========== */
+/* 照片：编辑区里的选中、拖手柄和设置面板 */
+#wy figure.lt-photo{cursor:pointer;user-select:none;-webkit-user-select:none}
+#wy figure.lt-photo.sel .ph{outline:1.5px dashed var(--acc);outline-offset:7px}
+#wy .phh{position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;border:1.5px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.3);z-index:3;touch-action:none}
+#wy .phh.rz{right:-15px;bottom:-15px;cursor:nwse-resize}
+#wy .phh.ro{left:50%;top:-38px;margin-left:-7.5px;cursor:grab}
+#wy .phh.ro::after{content:'';position:absolute;left:5.5px;top:13px;height:22px;border-left:1.5px dashed var(--acc)}
+#writePaper.phdrop{box-shadow:0 0 0 3px var(--acc),0 18px 40px rgba(0,0,0,.12)}
+.phpop{position:fixed;z-index:26;width:268px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(30,20,10,.16);padding:12px 14px 14px;display:none;font-size:12px}
+.phpop.show{display:block}
+.phpop .pp-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;margin-bottom:8px}
+.phpop .pp-h button{border:0;background:none;font-size:18px;line-height:1;color:var(--muted);cursor:pointer}
+.phpop .pp-l{color:var(--muted);margin:10px 0 6px}
+.phpop .pp-f{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.phpop .pp-f button{border:1.5px solid var(--line2);background:#fff;border-radius:9px;height:30px;font-size:11.5px;padding:0;cursor:pointer;color:var(--ink);white-space:nowrap}
+.phpop .pp-f button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.phpop .pp-r{display:flex;align-items:center;gap:8px;margin-top:9px}
+.phpop .pp-r>span{width:30px;color:var(--muted);flex:none}
+.phpop .pp-r input[type=range]{flex:1;accent-color:var(--acc)}
+.phpop .pp-r em{font-style:normal;width:38px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.phpop .pp-r .seg{flex:1}
+.phpop .pp-r input[type=text]{flex:1;min-width:0;border:1px solid var(--line2);border-radius:8px;height:30px;padding:0 9px;font:inherit;background:#fff}
+.phpop .pp-b{display:flex;gap:6px;margin-top:9px}
+.phpop .pp-b button{flex:1;border:1px solid var(--line2);background:#fff;border-radius:8px;height:28px;font-size:12px;cursor:pointer;color:var(--ink)}
+.phpop .pp-b button.danger{color:var(--acc);border-color:#f0c4b8}
+.phpop .pp-tip{color:var(--faint);margin-top:9px;line-height:1.45}
+
+/* ========== card V5.0：左栏文字 / 照片两页、照片层、摆照片工具条 ========== */
+details.dfold>summary{list-style:none;cursor:pointer}details.dfold>summary::-webkit-details-marker{display:none}
+details.dfold>summary h2::after{content:" ▾";color:var(--faint);font-size:11px}details.dfold:not([open])>summary h2::after{content:" ▸"}
+details.dfold:not([open])>summary{margin-bottom:0}
+.ltabs{margin:18px 0 4px;position:sticky;top:-14px;z-index:3;box-shadow:0 0 0 6px var(--panel)}
+.ltabs button{height:32px;font-size:13px}
+.ltabs button.on{color:var(--acc)}
+.lpane{display:none}.lpane.on{display:block}
+.drawer .lpane .sub:first-child{margin-top:16px}
+.lnk{border:0;background:none;color:var(--acc);font-size:11px;font-weight:600;cursor:pointer;padding:0}
+.drawer input[type=text].tin,.drawer textarea,.drawer select{width:100%;border:1px solid var(--line2);border-radius:9px;background:#fff;padding:7px 10px;font-size:13px;outline:0}
+.drawer textarea{resize:vertical;min-height:70px;line-height:1.5;font-family:inherit}
+.drawer input[type=text].tin:focus,.drawer textarea:focus,.drawer select:focus{border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .sub{margin-top:6px}
+#segAlign button,#segValign button{padding:0 4px}
+.lyadd{display:flex;gap:6px}.lyadd .btn{flex:1;justify-content:center}
+.lylist{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lylist button{aspect-ratio:1;border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:0;overflow:hidden;display:grid;place-items:center;position:relative}
+.lylist button img{width:100%;height:100%;object-fit:cover;display:block}
+.lylist button .lt{font-size:11px;font-weight:700;color:var(--muted);padding:2px;line-height:1.2;word-break:break-all}
+.lylist button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.lylist button.back::after{content:"下";position:absolute;right:2px;bottom:2px;font-size:9px;line-height:1;background:rgba(29,28,26,.7);color:#fff;border-radius:3px;padding:2px 3px}
+.lyempty{grid-column:1/-1;font-size:12px;color:var(--faint);padding:10px;border:1px dashed var(--line2);border-radius:10px;text-align:center;line-height:1.6}
+#lyProps{margin-top:14px}
+.lysel{display:flex;justify-content:space-between;align-items:center;padding:10px 0 0;border-top:1px solid var(--line);margin-top:4px}
+.lysel b{font-size:13px}.lysel .x{border:0;background:none;font-size:18px;color:var(--muted);line-height:1}
+.lyframes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.lyframes button{border:1.5px solid var(--line2);background:#fff;border-radius:8px;height:30px;font-size:11px;padding:0;white-space:nowrap}
+.lyframes button.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.lyrow{display:flex;gap:6px;align-items:center}.lyrow .btn{flex:1;justify-content:center;height:30px;padding:0 6px;font-size:12px}
+.lyrow input[type=color]{width:40px;height:32px;border:1px solid var(--line2);border-radius:8px;padding:2px;background:#fff}
+#lyFB.seg button,#lyMode.seg button{padding:0 6px}
+.lykeys{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;font-size:12px;color:var(--muted);align-items:center;padding:12px;background:#fff;border:1px solid var(--line);border-radius:11px}
+.lykeys kbd{justify-self:start}
+details.lymore{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+details.lymore summary{cursor:pointer;font-size:12px;font-weight:700;list-style:none}
+details.lymore summary::before{content:"▸ ";color:var(--faint)}details.lymore[open] summary::before{content:"▾ "}
+.lyfoot{display:flex;gap:6px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.lyfoot .btn{flex:1;justify-content:center;height:30px;font-size:12px}
+.ly-cv{position:absolute;left:0;top:0;pointer-events:none}
+#lyBack{z-index:0}#lyFront{z-index:4}
+#wy{position:relative;z-index:1}
+body.photomode #lyFront{pointer-events:auto}
+body.photomode #wy{cursor:default;caret-color:transparent}
+body.photomode #wy:empty::before,body.photomode #wy>p:only-child:has(br:only-child)::before{content:none}
+body.photomode #writePaper{box-shadow:0 0 0 2px rgba(217,71,43,.35),0 10px 30px rgba(40,30,20,.12)}
+.toolbar #lyTools{display:none}
+body.photomode .toolbar #tools{display:none}body.photomode .toolbar #lyTools{display:flex}
+#lyTools button{font-size:12px;padding:0 9px}
+#lyTools button:disabled{opacity:.35;cursor:default;background:none}
+#lyTools .add{color:var(--ink)}
+.papers .grp{grid-column:1/-1;font-size:11px;color:var(--faint);font-weight:600;margin:6px 0 -2px}
+.papers .grp:first-child{margin-top:0}
+.papers .sw.th{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+#tintBox,#memoBox{display:none}
+.cp-tip{font-size:11.5px;color:var(--faint);line-height:1.6;margin:8px 0 0}
+@media (max-width:860px){#modeSeg button{padding:0 8px}.top .btn#btnCopy .tx{display:none}}
+@media (max-width:560px){.top{gap:6px;padding:0 8px}.doc{display:none}#modeSeg{margin-left:auto}#modeSeg button{padding:0 7px;font-size:11.5px}.top .btn{padding:0 9px}.top .ib{width:32px}}
+</style>
+<style id="paper-css">
+.lt-page{position:relative;overflow:hidden;color:var(--ink-c);font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls,0);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal;box-sizing:border-box}
+.lt-page *{box-sizing:border-box}
+.lt-content{position:relative;overflow:visible;z-index:1}
+.lt-center .lt-content{text-align:center}.lt-right .lt-content{text-align:right}
+.lt-center .lt-content ul,.lt-center .lt-content ol,.lt-right .lt-content ul,.lt-right .lt-content ol{list-style-position:inside;padding-left:0}
+.lt-center .lt-content blockquote,.lt-right .lt-content blockquote{border-left:0;padding-left:0}
+.cd-author{position:absolute;z-index:1;color:var(--muted-c);font-family:var(--ff);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-ly{position:absolute;left:0;top:0;pointer-events:none;display:block}
+.cd-ly.front{z-index:2}
+.lt-content>:first-child{margin-top:0 !important}
+.lt-content p{margin:0 0 var(--lh)}
+.lt-content h1,.lt-content h2,.lt-content h3,.lt-content h4{margin:0;font-weight:700;letter-spacing:.02em}
+.lt-content h1{font-size:1.45em;line-height:var(--lh);margin:0 0 var(--lh);white-space:normal}
+.lt-content h2{font-size:1.28em;line-height:calc(var(--lh) * 1);margin:var(--lh) 0 var(--lh)}
+.lt-content h3,.lt-content h4{font-size:1.08em;line-height:var(--lh);margin:0}
+.lt-content strong{font-weight:700}
+.lt-content em{font-style:italic}
+.lt-content del{text-decoration-thickness:1px;opacity:.7}
+.lt-content a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.lt-content mark{background:var(--hl);color:inherit;padding:0 .1em}
+.lt-content mark.hl-green{background:rgba(120,200,100,.38)}
+.lt-content mark.hl-blue{background:rgba(110,170,235,.38)}
+.lt-content mark.hl-pink{background:rgba(240,130,170,.36)}
+.lt-content mark.hl-orange{background:rgba(245,160,80,.4)}
+.lt-content u{text-decoration-thickness:1px;text-underline-offset:3px}
+.lt-content ul,.lt-content ol{margin:0 0 var(--lh);padding-left:1.6em}
+.lt-content li{margin:0}
+.lt-content li>p{margin:0}
+.lt-content li::marker{color:var(--muted-c)}
+.lt-content blockquote{margin:0 0 var(--lh);padding:0 0 0 1em;border-left:2px solid var(--muted-c);color:var(--muted-c)}
+.lt-content blockquote>:last-child{margin-bottom:0}
+.lt-content hr{border:0;height:var(--lh);margin:0 0 var(--lh);background:linear-gradient(var(--muted-c),var(--muted-c)) center/22% 1px no-repeat}
+.lt-content code{font-family:"LT Anonymous",ui-monospace,Menlo,monospace;font-size:.92em;background:rgba(127,127,127,.14);border-radius:3px;padding:0 .25em}
+.lt-content pre{margin:0 0 var(--lh);white-space:pre-wrap;font-size:.9em;line-height:var(--lh);font-family:"LT Anonymous",ui-monospace,Menlo,monospace;background:var(--hl2,rgba(0,0,0,.045));border-left:2px solid var(--muted-c);border-radius:4px;padding:0 .8em}
+.lt-content pre code{background:none;padding:0;font-size:1em}
+.lt-content table{border-collapse:collapse;margin:0 0 var(--lh);font-size:.95em}
+.lt-content th,.lt-content td{border-bottom:1px solid var(--rule-c);padding:0 .6em;line-height:var(--lh)}
+.lt-content .lt-r{text-align:right !important;text-indent:0 !important}
+.lt-content .lt-c{text-align:center !important;text-indent:0 !important}
+.lt-justify .lt-content p,.lt-justify .lt-content li{text-align:justify}
+.lt-justify .lt-content p.lt-cut{text-align-last:justify}
+.lt-indent .lt-content>p{text-indent:2em;margin-bottom:0}
+.lt-indent .lt-content>p.lt-pe{margin-bottom:var(--lh)}
+.lt-indent .lt-content>p.lt-first,.lt-indent .lt-content>p.lt-cont,.lt-indent #wy>p:first-child,.lt-indent #wy>h1:first-child+p,.lt-indent #wy>h2:first-child+p{text-indent:0}
+.lt-pno{position:absolute;left:0;right:0;text-align:center;font-size:12px;line-height:1;color:var(--muted-c);letter-spacing:.1em}
+.lt-content figure.lt-photo{display:block;box-sizing:border-box;line-height:0;text-indent:0}
+.lt-photo .ph{display:inline-block;position:relative;vertical-align:top;text-align:left;line-height:normal;text-indent:0;transform-origin:50% 50%}
+.lt-photo .phb{position:relative;display:block}
+.lt-photo img,.lt-photo .ph-miss{display:block;max-width:none;object-fit:cover}
+.lt-photo .ph-miss{display:flex;align-items:center;justify-content:center;background:rgba(127,127,127,.15);color:var(--muted-c);font-size:12px}
+.ph-white .phb,.ph-tape .phb,.ph-torn .phb{background:#fff}
+.ph-polaroid .phb{background:#fbfaf5}
+.ph-white,.ph-polaroid,.ph-tape,.ph-torn{filter:drop-shadow(0 2px 5px rgba(0,0,0,.22))}
+.ph-shadow{filter:drop-shadow(0 7px 12px rgba(0,0,0,.34))}
+.ph-round img,.ph-round .ph-miss{border-radius:12px}
+.ph-round .phb{border-radius:12px;outline:1px solid var(--muted-c);outline-offset:4px}
+.ph-film .phb{background-color:#1c1b19}
+.ph-film img{filter:sepia(.28) contrast(1.06) saturate(.85)}
+.ph-film{filter:drop-shadow(0 2px 5px rgba(0,0,0,.25))}
+.ph-torn img{filter:saturate(.92)}
+.lt-photo .ph-cap{text-align:center;font-size:.85em;color:var(--muted-c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-photo .ph-cap.in{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#3a3530;font-family:var(--ff);padding:0 .6em}
+.lt-photo .ph-tp{position:absolute;left:50%;transform:translateX(-50%) rotate(-3deg);background:rgba(238,228,196,.8);box-shadow:0 1px 2px rgba(0,0,0,.12);clip-path:polygon(0 0,100% 0,97% 20%,100% 40%,97% 60%,100% 80%,97% 100%,0 100%,3% 80%,0 60%,3% 40%,0 20%)}
+.lt-photo .ph-fold{position:absolute;right:0;bottom:0;background:linear-gradient(135deg,#f8f5ee 0,#e6e0d0 40%,#cfc8b6 49%,rgba(0,0,0,0) 50%)}
+</style>
+</head>
+<body class="panel-open">
+<header class="top">
+  <button class="ib" id="btnDrawer" title="卡片夹 · 文字 · 照片"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <div class="brand"><i></i><span>card</span><small>V5.0</small></div>
+  <a class="guide" id="btnGuide" href="guide.html" target="_blank" rel="noopener" title="使用说明（在新窗口打开）"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg><span>使用说明</span></a>
+  <div class="doc"><input id="title" placeholder="未命名卡片" maxlength="60"><span class="dot"></span><span id="saveState">已自动保存</span></div>
+  <div class="seg" id="modeSeg"><button data-mode="write" data-edit="text" class="on" title="在纸上写字（Ctrl+J 切换）">写字</button><button data-mode="write" data-edit="photo" title="在纸上摆照片和文字贴（Ctrl+J 切换）">摆照片</button><button data-mode="md" title="Markdown 原文（Ctrl+E）">Markdown</button></div>
+  <button class="btn" id="btnCopy" title="把第一页复制成图片，可直接粘贴到微信、小红书等"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0014.5 4h-9A1.5 1.5 0 004 5.5v9A1.5 1.5 0 005.5 16H8"/></svg><span class="tx">复制图片</span></button>
+  <div class="menu" id="exportMenu">
+    <button class="btn dark" id="btnExport"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="tx">导出</span></button>
+    <div class="pop">
+      <button data-ex="png-hd">PNG 高清<span id="exHd">每页一张</span></button>
+      <button data-ex="png">PNG 标准<span id="exStd">文件小一些</span></button>
+      <button data-ex="png-long">PNG 长图<span>多页拼成一张</span></button>
+      <hr>
+      <button data-ex="pdf">PDF<span>所见即所得</span></button>
+      <button data-ex="print">打印 / 存为文字版 PDF<span><kbd>Ctrl</kbd> <kbd>P</kbd></span></button>
+      <hr>
+      <button data-ex="md">Markdown<span>含照片和版式，可再导入</span></button>
+    </div>
+  </div>
+  <button class="ib on" id="btnPanel" title="纸张与打字机"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+</header>
+
+<div class="main">
+  <aside class="drawer" id="drawer">
+    <details class="dfold" id="foldDocs" open>
+      <summary class="dh"><h2>卡片夹</h2><span id="docCount" style="font-size:12px;color:var(--faint)"></span></summary>
+      <div class="dacts"><button class="btn dark" id="btnNew">＋ 新卡片</button><button class="btn" id="btnImport" title="导入 .md，也能打开 V4 照片拼贴的工程 .json">导入</button></div>
+      <div class="docs" id="docs"></div>
+      <div class="fsbox" id="fsBox"><svg viewBox="0 0 20 20" class="fsic"><path d="M2.5 5.5a1.5 1.5 0 011.5-1.5h3.6l1.8 2h6.6a1.5 1.5 0 011.5 1.5v7.5a1.5 1.5 0 01-1.5 1.5H4a1.5 1.5 0 01-1.5-1.5z"/></svg><div class="fst"><b id="fsName">还没设保存文件夹</b><small id="fsHint">设好后，卡片会存成 .md 文件</small></div><button class="btn" id="btnFolder">选择</button></div>
+      <p class="note" id="fsNote" style="margin:10px 0 0">卡片自动存在这台设备的浏览器里。再设一个保存文件夹，每张卡片还会存成一个 .md 文件（照片放在 images/ 里），更放心。</p>
+    </details>
+
+    <div class="seg ltabs" id="ltabs"><button data-tab="text" class="on">文字排布</button><button data-tab="photo">照片排布</button></div>
+
+    <div class="lpane on" id="txPane">
+      <div class="sub">字体</div>
+      <div class="fonts" id="fonts"></div>
+      <div class="sub">字号 <b id="vSize"></b></div>
+      <input type="range" id="size" min="6" max="120" step="1">
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="auto">自动：字号刚好铺满一张卡片</label>
+      <div class="sub">行距 <b id="vLh"></b></div>
+      <input type="range" id="lh" min="1" max="2.6" step="0.05">
+      <div class="sub">边距</div>
+      <div class="seg" id="segMargin"><button data-v="s">窄</button><button data-v="m">适中</button><button data-v="l">宽</button></div>
+      <div class="sub">对齐</div>
+      <div class="seg" id="segAlign"><button data-v="left">靠左</button><button data-v="justify">两端</button><button data-v="center">居中</button><button data-v="right">靠右</button></div>
+      <div class="sub">上下位置</div>
+      <div class="seg" id="segValign"><button data-v="top">靠上</button><button data-v="middle">居中</button><button data-v="bottom">靠下</button></div>
+      <div class="sub">文字位置微调 <button class="lnk" id="posReset" type="button">复位</button></div>
+      <div class="two"><div><div class="sub">左右 <b id="vDx"></b></div><input type="range" id="dx" min="-240" max="240" step="2"></div><div><div class="sub">上下 <b id="vDy"></b></div><input type="range" id="dy" min="-240" max="240" step="2"></div></div>
+      <div class="sub">段落</div>
+      <div class="seg" id="segPara"><button data-v="gap" title="段落之间空一行">空行分段</button><button data-v="indent" title="中文书信：段首缩进两字，段落之间不空行">缩进分段</button></div>
+      <div class="sub">墨色</div>
+      <div class="colors" id="inks"></div>
+      <div class="sub">署名 <b style="font-weight:500;color:var(--faint)">钉在卡片底部</b></div>
+      <input type="text" class="tin" id="author" maxlength="40" placeholder="例如 @你的名字（可空）">
+      <label class="chk"><input type="checkbox" id="pno">在页脚显示页码</label>
+    </div>
+    <div class="lpane" id="lyPane"></div>
+  </aside>
+
+  <section class="desk" id="desk">
+    <div class="toolbar"><div class="bar" id="tools">
+      <button data-t="undo" title="撤销 Ctrl+Z"><svg class="ti" viewBox="0 0 20 20"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/></svg></button>
+      <button data-t="redo" title="重做 Ctrl+Shift+Z"><svg class="ti" viewBox="0 0 20 20"><path d="M13 5l4 4-4 4"/><path d="M17 9H8a5 5 0 000 10h2"/></svg></button>
+      <span class="sep"></span>
+      <button data-t="h1" title="大标题（行首打 # 加空格）"><b>H1</b></button>
+      <button data-t="h2" title="小标题（## 加空格）">H2</button>
+      <button data-t="h3" title="三级标题（### 加空格）">H3</button>
+      <span class="sep"></span>
+      <button data-t="bold" title="加粗 Ctrl+B（**文字**）"><b>B</b></button>
+      <button data-t="italic" title="斜体 Ctrl+I（*文字*）"><i style="font-family:Georgia,serif">I</i></button>
+      <button data-t="underline" title="下划线 Ctrl+U"><u>U</u></button>
+      <button data-t="strike" title="删除线（~~文字~~）"><s>S</s></button>
+      <span class="hlwrap"><button data-t="mark" title="荧光笔（==文字==）" class="hlbtn"><span class="hlsw" id="hlNow">高</span></button><button data-t="hlmenu" class="hlcaret" title="选择荧光笔颜色">▾</button>
+        <span class="hlpop" id="hlPop"><button data-hl="yellow" title="黄"></button><button data-hl="green" title="绿"></button><button data-hl="blue" title="蓝"></button><button data-hl="pink" title="粉"></button><button data-hl="orange" title="橙"></button><button data-hl="none" title="清除高亮" class="hlnone">清除</button></span></span>
+      <button data-t="code" title="行内代码（`代码`）"><svg class="ti" viewBox="0 0 20 20"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4"/></svg></button>
+      <button data-t="link" title="插入链接"><svg class="ti" viewBox="0 0 20 20"><path d="M8.5 11.5a3.5 3.5 0 005 0l2.5-2.5a3.5 3.5 0 00-5-5L10 5"/><path d="M11.5 8.5a3.5 3.5 0 00-5 0L4 11a3.5 3.5 0 005 5l1-1"/></svg></button>
+      <span class="sep"></span>
+      <button data-t="quote" title="引用（行首打 > 加空格）"><svg class="ti" viewBox="0 0 20 20"><path d="M4 6h5v5H6l-2 3zM11 6h5v5h-3l-2 3z" fill="currentColor" stroke="none"/></svg></button>
+      <button data-t="list" title="无序列表（- 加空格）"><svg class="ti" viewBox="0 0 20 20"><circle cx="4" cy="5" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="15" r="1.2" fill="currentColor" stroke="none"/><path d="M8 5h9M8 10h9M8 15h9"/></svg></button>
+      <button data-t="olist" title="有序列表（1. 加空格）"><svg class="ti" viewBox="0 0 20 20"><path d="M3 3.5h1.5V8M3 8h3M2.8 12.2c.4-.8 2.4-.8 2.5.4.1 1-2.6 2-2.6 3.4h2.8"/><path d="M9 5h8M9 10h8M9 15h8"/></svg></button>
+      <button data-t="codeblock" title="代码框（```）"><svg class="ti" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M8 8l-2 2 2 2M12 8l2 2-2 2"/></svg></button>
+      <button data-t="photo" title="放一张照片到纸上（也可以直接拖进来或粘贴）"><svg class="ti" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2"/><circle cx="7.2" cy="8.3" r="1.5"/><path d="M3 14.5l4.5-4 3.5 3 2.5-2 3.5 3"/></svg></button>
+      <button data-t="hr" title="分隔线（--- 后回车）"><svg class="ti" viewBox="0 0 20 20"><path d="M3 10h14"/><path d="M6 6h8M6 14h8" opacity=".35"/></svg></button>
+      <span class="sep"></span>
+      <button data-t="center" title="居中（-> 文字 <-）"><svg class="ti" viewBox="0 0 20 20"><path d="M3 5h14M6 9h8M3 13h14M7 17h6"/></svg></button>
+      <button data-t="right" title="靠右，适合署名和日期（-> 文字）"><svg class="ti" viewBox="0 0 20 20"><path d="M3 5h14M9 9h8M3 13h14M11 17h6"/></svg></button>
+      <button data-t="date" title="插入今天日期"><svg class="ti" viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4"/></svg></button>
+      <button data-t="clear" title="清除格式"><svg class="ti" viewBox="0 0 20 20"><path d="M5 4h10M10 4l-3 12"/><path d="M12 12l5 5M17 12l-5 5"/></svg></button>
+    </div><div class="bar" id="lyTools">
+      <button data-ly="undo" title="撤销照片操作 Ctrl+Z"><svg class="ti" viewBox="0 0 20 20"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/></svg></button>
+      <button data-ly="redo" title="重做 Ctrl+Shift+Z"><svg class="ti" viewBox="0 0 20 20"><path d="M13 5l4 4-4 4"/><path d="M17 9H8a5 5 0 000 10h2"/></svg></button>
+      <span class="sep"></span>
+      <button data-ly="add" class="add" title="放照片（可多选；也可以拖进来或粘贴）">＋ 照片</button>
+      <button data-ly="text" class="add" title="在纸上放一段可以随意摆的文字">＋ 文字贴</button>
+      <span class="sep"></span>
+      <button data-ly="front" data-need="1" title="压在正文上面，或垫到正文下面">垫到文字下面</button>
+      <span class="sep"></span>
+      <button data-ly="top" data-need="1">置顶</button><button data-ly="up" data-need="1">上移</button><button data-ly="down" data-need="1">下移</button><button data-ly="bottom" data-need="1">置底</button>
+      <span class="sep"></span>
+      <button data-ly="dup" data-need="1" title="复制 Ctrl+D">复制</button>
+      <button data-ly="del" data-need="1" title="删除 Delete" style="color:var(--acc)">删除</button>
+    </div></div>
+    <div id="mdBox">
+      <div class="mdbar"><span>Markdown 原文 · 可以直接粘贴大段文字，改了会同步到卡片上</span><button class="btn dark" id="btnCopyMd">复制全部 Markdown</button></div>
+      <textarea id="ed" spellcheck="false" placeholder="# 标题&#10;&#10;正文……"></textarea>
+    </div>
+    <div id="sheetBox"><div id="sheetWrap">
+      <div class="lt-page" id="writePaper"><div class="lt-content" id="wy" contenteditable="true" spellcheck="false" data-ph="写点什么……"></div><div id="pbreaks"></div></div>
+    </div></div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <div class="sub">纸张</div>
+    <div class="papers" id="papers"></div>
+    <div class="sub">纸色</div>
+    <div class="colors" id="paperColors"></div>
+    <div id="tintBox"><div class="sub">叠色浓度 <b id="vTint"></b></div><input type="range" id="tint" min="0" max="50" step="1"><p class="cp-tip">在卡片主题、纹理纸上用「纸色」薄薄刷一层。</p></div>
+    <div id="memoBox"><div class="sub">便签颜色</div><div class="colors"><label class="pick" title="便签贴的颜色"><input type="color" id="memoPick"><span>自选</span></label></div></div>
+    <div class="sub">材质</div>
+    <div class="materials" id="materials"></div>
+    <div class="sub">线格</div>
+    <div class="seg" id="rules"></div>
+    <div class="sub">装饰</div>
+    <div class="decors" id="decors"></div>
+    <div class="sub">尺寸</div>
+    <div class="formats" id="formats"></div>
+    <div class="sub" style="margin-top:28px;padding-top:18px;border-top:1px solid var(--line)">输入方式</div>
+    <div class="seg" id="segInput"><button data-v="typewriter">打字机</button><button data-v="plain">直接输入</button></div>
+    <p class="cp-tip" id="inputTip"></p>
+    <div id="twBox">
+    <div class="sub">打字机字头 <b id="vHead"></b></div>
+    <div class="heads" id="heads"></div>
+    <div class="sub">打字声</div>
+    <div class="seg" id="segSound"></div>
+    <div class="sub">音量 <b id="vVol"></b></div>
+    <input type="range" id="vol" min="0" max="1" step="0.05">
+    </div>
+    <details class="cheat"><summary>快捷写法（直接打出来就会变样）</summary>
+      <div class="keys">
+        <code># 标题</code><span>大标题</span>
+        <code>## 小标题</code><span>小标题</span>
+        <code>**加粗**</code><span>加粗</span>
+        <code>*斜体*</code><span>斜体</span>
+        <code>~~删除~~</code><span>删除线</span>
+        <code>==高亮==</code><span>荧光笔</span>
+        <code>&gt; 一段话</code><span>引用</span>
+        <code>- 一项</code><span>列表（1. 为编号）</span>
+        <code>### 标题</code><span>三级标题</span>
+        <code>`代码`</code><span>行内代码</span>
+        <code>```</code><span>代码框（工具条按钮）</span>
+        <code>---</code><span>分隔线</span>
+        <code>-&gt; 文字 &lt;-</code><span>居中</span>
+        <code>-&gt; 文字</code><span>靠右（署名、日期）</span>
+      </div>
+      <div class="keys" style="margin-top:14px">
+        <kbd>Enter</kbd><span>换行；连按两次另起一段</span>
+        <kbd>Ctrl B / I / U</kbd><span>加粗 / 斜体 / 下划线</span>
+        <kbd>Ctrl Z</kbd><span>撤销（Ctrl Shift Z 重做）</span>
+        <kbd>Ctrl S</kbd><span>存进保存文件夹（.md）</span>
+        <kbd>Ctrl D</kbd><span>导入 .md</span>
+        <kbd>Ctrl N</kbd><span>新卡片（网页里用 Alt N）</span>
+        <kbd>Ctrl E</kbd><span>写字 ⇄ Markdown</span>
+        <kbd>Ctrl J</kbd><span>写字 ⇄ 摆照片</span>
+        <kbd>Ctrl P</kbd><span>打印</span>
+        <kbd>Ctrl .</kbd><span>进入 / 退出禅定模式</span>
+        <kbd>Esc</kbd><span>退出专注 / 禅定</span>
+      </div>
+      <p class="note" style="margin-top:10px">Mac 上用 <kbd>⌘</kbd> 代替 <kbd>Ctrl</kbd>。</p>
+    </details>
+  </aside>
+</div>
+
+<div class="status" id="status">
+  <span>字数 <b id="wc">0</b></span>
+  <span class="sep"></span>
+  <button id="btnSound" title="打字声（开 / 关）">声音</button>
+  <button id="btnTimer" title="定时自由写作：点一下开始，再点切换">计时</button>
+  <button id="btnFocus" title="隐藏其它，只留纸和字（Esc 退出）">专注</button>
+  <button id="btnZen" title="禅定：全屏、暗室、只亮当前这一段，伴雨声 / 海浪 / 篝火（Esc 退出）">禅定</button>
+</div>
+
+<nav id="olnav" aria-label="大纲"><div class="strip" id="olStrip"></div><div class="card"><div class="ch">大纲 <b id="olCount"></b></div><div class="outline" id="outline"></div></div></nav>
+<div id="measure"></div>
+<div id="printRoot"></div>
+<div id="toast"></div>
+<div id="zenHud"><span id="zenHint">禅定 · 只写眼前这一段　Esc 出定</span><div class="zr"><span id="zenWc"></span><span class="zamb" id="zenAmb"><button data-a="rain">雨声</button><button data-a="waves">海浪</button><button data-a="fire">篝火</button><button data-a="off">静</button></span><button id="zenOut">出定</button></div></div>
+<div id="busy"><div id="busyText">正在导出…</div></div>
+<input type="file" id="phFile" accept="image/*" multiple hidden>
+<div class="phpop" id="phPop">
+  <div class="pp-h"><span>照片</span><button data-pa="close" title="完成">×</button></div>
+  <div class="pp-l">边框</div>
+  <div class="pp-f" id="ppFrames"></div>
+  <div class="pp-r"><span>大小</span><input type="range" id="ppW" min="15" max="100" step="1"><em id="ppWv"></em></div>
+  <div class="pp-r"><span>旋转</span><input type="range" id="ppR" min="-180" max="180" step="1"><em id="ppRv"></em></div>
+  <div class="pp-b"><button data-pa="r-90">↺ 90°</button><button data-pa="r0">摆正</button><button data-pa="r90">↻ 90°</button></div>
+  <div class="pp-r"><span>位置</span><div class="seg" id="ppA"><button data-a="l">靠左</button><button data-a="c">居中</button><button data-a="r">靠右</button></div></div>
+  <div class="pp-r"><span>说明</span><input type="text" id="ppCap" maxlength="60" placeholder="一句照片说明（可空）"></div>
+  <div class="pp-b"><button data-pa="replace">换一张</button><button data-pa="del" class="danger">删除</button></div>
+  <div class="pp-tip">拖照片上方的圆点旋转，拖右下角的圆点改大小；按 Delete 删除。</div>
+</div>
+<input type="file" id="fileIn" accept=".md,.markdown,.txt,.json,text/markdown,text/plain,application/json" hidden>
+<style id="pageRule"></style>
+
+<script src="vendor/marked.min.js?v=5.0"></script>
+<script src="textures.js?v=5.0"></script>
+<script src="decor.js?v=5.0"></script>
+<script src="heads.js?v=5.0"></script>
+<script src="sound.js?v=5.0"></script>
+<script src="photos.js?v=5.0"></script>
+<script src="card-md.js?v=5.0"></script>
+<script src="card-themes.js?v=5.0"></script>
+<script src="card-tex.js?v=5.0"></script>
+<script src="photo-frames.js?v=5.0"></script>
+<script src="layer.js?v=5.0"></script>
+<script src="app.js?v=5.0"></script>
+<script src="export.js?v=5.0"></script>
+</body>
+</html>
