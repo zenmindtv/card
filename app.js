@@ -1161,7 +1161,14 @@ function clearFormat() {
   wy.querySelectorAll('mark,code,a,u,s,strike,del,b,strong,i,em').forEach(el => { if (!el.closest('pre') && r.intersectsNode(el)) unwrapEl(el); });
   curBlocks().forEach(b => { if (b.classList) { b.classList.remove('lt-r', 'lt-c'); if (!b.className) b.removeAttribute('class'); } });
 }
+/** 字号：格式栏和左栏共用一份设置。改了就变成固定字号；点中间的数字切换「自动」 */
+function stepSize(d) {
+  const v = cur.s.size, st = v >= 40 ? 4 : v >= 24 ? 2 : 1;
+  cur.s.size = Math.max(6, Math.min(120, v + d * st)); cur.s.auto = false; touch(); applySettings('size');
+}
 const TOOLS = {
+  fsdown: () => stepSize(-1), fsup: () => stepSize(1),
+  fsauto: () => { cur.s.auto = !cur.s.auto; touch(); applySettings('size'); toast(cur.s.auto ? '字号自动：刚好铺满一张卡片' : `固定字号 ${cur.s.size} px`); },
   bold: () => document.execCommand('bold'), italic: () => document.execCommand('italic'),
   underline: () => document.execCommand('underline'),
   strike: () => document.execCommand('strikeThrough'), mark: () => toggleMark(),
@@ -1553,6 +1560,7 @@ function syncPanel() {
   $('#paperPick').value = s.paperColor; $('#inkPick').value = s.ink;
   $('#materials').innerHTML = Object.entries(LetterTextures.MATERIALS).map(([k, M]) => `<button data-v="${k}" class="${k === s.material ? 'on' : ''}"><div class="sw" style="${textureSwatch(s.paperColor, k)}"></div>${M.n}</button>`).join('');
   $('#size').value = s.size; $('#vSize').textContent = (s.auto ? '自动 · ' : '') + s.size + ' px';
+  const tbs = $('#tbSize'); if (tbs) { tbs.textContent = s.auto ? `自动 ${s.size}` : `${s.size} px`; tbs.classList.toggle('auto', !!s.auto); }
   $('#lh').value = s.lh; $('#vLh').textContent = (+s.lh).toFixed(2);
   $('#pno').checked = !!s.pno;
 }
@@ -1911,7 +1919,7 @@ function placeToolbar(c, pr, vis) {
   tb.classList.add('float');
   tb.style.top = Math.round(top) + 'px';
   tb.style.left = Math.round(pr.left + pr.width / 2) + 'px';
-  tb.style.maxWidth = Math.round(Math.min(d.width - 40, pr.width + 200)) + 'px';
+  tb.style.maxWidth = Math.round(Math.min(d.width - 16, pr.width + 260)) + 'px';
 }
 function updateRail() {
   if (!window.LetterHeads || !cur) return;
@@ -2067,6 +2075,7 @@ document.addEventListener('keydown', e => {
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   if (mod && k === '.') { e.preventDefault(); setZen(!zen); return; }
   if (mod && k === 'e') { e.preventDefault(); setMode(mode === 'write' ? 'md' : 'write'); }
+  else if (mod && (e.key === '[' || e.key === ']') && mode === 'write' && edit === 'text') { e.preventDefault(); stepSize(e.key === ']' ? 1 : -1); }
   else if (mod && k === 'j') { e.preventDefault(); setEdit(mode === 'write' && edit === 'photo' ? 'text' : 'photo'); }
   else if (mod && k === 's') { e.preventDefault(); saveNow(); }
   else if (mod && k === 'd' && !e.shiftKey) { e.preventDefault(); importNow(); }

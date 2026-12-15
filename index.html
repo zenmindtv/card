@@ -104,6 +104,14 @@ body.typing .toolbar{opacity:.12}body.typing .toolbar:hover{opacity:1}
 /* V5.1（同 Letter V3.3）：格式栏跟着导轨，停在字头下方，半透明，鼠标移上去恢复 */
 .toolbar.float{position:fixed;margin:0;z-index:7;width:max-content;transform:translateX(-50%);transition:opacity .4s,top .14s ease-out,left .14s ease-out;opacity:.38}
 .toolbar.float:hover,.toolbar.float:focus-within{opacity:1}
+.toolbar .fsz{display:flex;align-items:center}
+.toolbar .fsz button{display:inline-flex;align-items:baseline;justify-content:center;min-width:26px!important;padding:0 4px!important}
+.toolbar .fsz button small{font-size:11px;margin-left:1px}
+.toolbar #tools button{min-width:26px;padding:0 4px}
+.toolbar #tools .sep{margin:5px 1px}
+.toolbar .fsz button:first-child{font-size:11.5px}.toolbar .fsz button:last-child{font-size:14.5px}
+.toolbar .fszv{min-width:52px!important;font-variant-numeric:tabular-nums;font-size:12px!important;border:1px solid var(--line2)!important;height:26px!important;background:#fff!important}
+.toolbar .fszv.auto{color:var(--acc)}
 
 
 /* 纸 */
@@ -501,6 +509,8 @@ body.photomode .toolbar #tools{display:none}body.photomode .toolbar #lyTools{dis
       <button data-t="h2" title="小标题（## 加空格）">H2</button>
       <button data-t="h3" title="三级标题（### 加空格）">H3</button>
       <span class="sep"></span>
+      <span class="fsz"><button data-t="fsdown" title="字号变小（Ctrl+[）">A<small>−</small></button><button data-t="fsauto" id="tbSize" class="fszv" title="点一下：字号自动铺满一张卡片 / 固定字号">自动</button><button data-t="fsup" title="字号变大（Ctrl+]）">A<small>+</small></button></span>
+      <span class="sep"></span>
       <button data-t="bold" title="加粗 Ctrl+B（**文字**）"><b>B</b></button>
       <button data-t="italic" title="斜体 Ctrl+I（*文字*）"><i style="font-family:Georgia,serif">I</i></button>
       <button data-t="underline" title="下划线 Ctrl+U"><u>U</u></button>
@@ -590,6 +600,7 @@ body.photomode .toolbar #tools{display:none}body.photomode .toolbar #lyTools{dis
       <div class="keys" style="margin-top:14px">
         <kbd>Enter</kbd><span>换行；连按两次另起一段</span>
         <kbd>Ctrl B / I / U</kbd><span>加粗 / 斜体 / 下划线</span>
+        <kbd>Ctrl [ / ]</kbd><span>字号变小 / 变大</span>
         <kbd>Ctrl Z</kbd><span>撤销（Ctrl Shift Z 重做）</span>
         <kbd>Ctrl S</kbd><span>存进保存文件夹（.md）</span>
         <kbd>Ctrl D</kbd><span>导入 .md</span>
