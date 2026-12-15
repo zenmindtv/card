@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>card V5.0 · 文字卡片与照片拼贴</title>
+<title>card V5.1 · 文字卡片与照片拼贴</title>
 <meta name="description" content="把文字和照片摆在一张纸上：文字卡片、照片拼贴、晾照片，导出 PNG、PDF 或 Markdown。文字和照片只在本机处理。">
 <meta name="theme-color" content="#f3f1ed">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%231d1c1a'/%3E%3Ccircle cx='25' cy='7' r='7' fill='%23d9472b'/%3E%3C/svg%3E">
@@ -101,6 +101,9 @@ body.panel-open .panel{margin-right:0}
 .hlpop button[data-hl=yellow]{background:#f6e27a}.hlpop button[data-hl=green]{background:#b9e6a8}.hlpop button[data-hl=blue]{background:#b5d8f7}.hlpop button[data-hl=pink]{background:#f7c0d4}.hlpop button[data-hl=orange]{background:#f8c99a}
 .hlpop .hlnone{white-space:nowrap;width:auto!important;border-radius:999px!important;padding:0 8px!important;font-size:11px;background:var(--well)!important;box-shadow:none}
 body.typing .toolbar{opacity:.12}body.typing .toolbar:hover{opacity:1}
+/* V5.1（同 Letter V3.3）：格式栏跟着导轨，停在字头下方，半透明，鼠标移上去恢复 */
+.toolbar.float{position:fixed;margin:0;z-index:7;width:max-content;transform:translateX(-50%);transition:opacity .4s,top .14s ease-out,left .14s ease-out;opacity:.38}
+.toolbar.float:hover,.toolbar.float:focus-within{opacity:1}
 
 
 /* 纸 */
@@ -301,7 +304,7 @@ body.zen.zen-show #zenHud{opacity:1;pointer-events:auto}
 .phpop .pp-b button.danger{color:var(--acc);border-color:#f0c4b8}
 .phpop .pp-tip{color:var(--faint);margin-top:9px;line-height:1.45}
 
-/* ========== card V5.0：左栏文字 / 照片两页、照片层、摆照片工具条 ========== */
+/* ========== card V5.1：左栏文字 / 照片两页、照片层、摆照片工具条 ========== */
 details.dfold>summary{list-style:none;cursor:pointer}details.dfold>summary::-webkit-details-marker{display:none}
 details.dfold>summary h2::after{content:" ▾";color:var(--faint);font-size:11px}details.dfold:not([open])>summary h2::after{content:" ▸"}
 details.dfold:not([open])>summary{margin-bottom:0}
@@ -429,7 +432,7 @@ body.photomode .toolbar #tools{display:none}body.photomode .toolbar #lyTools{dis
 <body class="panel-open">
 <header class="top">
   <button class="ib" id="btnDrawer" title="卡片夹 · 文字 · 照片"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <div class="brand"><i></i><span>card</span><small>V5.0</small></div>
+  <div class="brand"><i></i><span>card</span><small>V5.1</small></div>
   <a class="guide" id="btnGuide" href="guide.html" target="_blank" rel="noopener" title="使用说明（在新窗口打开）"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg><span>使用说明</span></a>
   <div class="doc"><input id="title" placeholder="未命名卡片" maxlength="60"><span class="dot"></span><span id="saveState">已自动保存</span></div>
   <div class="seg" id="modeSeg"><button data-mode="write" data-edit="text" class="on" title="在纸上写字（Ctrl+J 切换）">写字</button><button data-mode="write" data-edit="photo" title="在纸上摆照片和文字贴（Ctrl+J 切换）">摆照片</button><button data-mode="md" title="Markdown 原文（Ctrl+E）">Markdown</button></div>
@@ -633,18 +636,18 @@ body.photomode .toolbar #tools{display:none}body.photomode .toolbar #lyTools{dis
 <input type="file" id="fileIn" accept=".md,.markdown,.txt,.json,text/markdown,text/plain,application/json" hidden>
 <style id="pageRule"></style>
 
-<script src="vendor/marked.min.js?v=5.0"></script>
-<script src="textures.js?v=5.0"></script>
-<script src="decor.js?v=5.0"></script>
-<script src="heads.js?v=5.0"></script>
-<script src="sound.js?v=5.0"></script>
-<script src="photos.js?v=5.0"></script>
-<script src="card-md.js?v=5.0"></script>
-<script src="card-themes.js?v=5.0"></script>
-<script src="card-tex.js?v=5.0"></script>
-<script src="photo-frames.js?v=5.0"></script>
-<script src="layer.js?v=5.0"></script>
-<script src="app.js?v=5.0"></script>
-<script src="export.js?v=5.0"></script>
+<script src="vendor/marked.min.js?v=5.1"></script>
+<script src="textures.js?v=5.1"></script>
+<script src="decor.js?v=5.1"></script>
+<script src="heads.js?v=5.1"></script>
+<script src="sound.js?v=5.1"></script>
+<script src="photos.js?v=5.1"></script>
+<script src="card-md.js?v=5.1"></script>
+<script src="card-themes.js?v=5.1"></script>
+<script src="card-tex.js?v=5.1"></script>
+<script src="photo-frames.js?v=5.1"></script>
+<script src="layer.js?v=5.1"></script>
+<script src="app.js?v=5.1"></script>
+<script src="export.js?v=5.1"></script>
 </body>
 </html>
