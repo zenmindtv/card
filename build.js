@@ -63,6 +63,7 @@ cards.sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.file.locale
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.copyFileSync('index.html', path.join(OUT, 'index.html'));
+for (const f of ['favicon-32.png', 'apple-touch-icon.png', 'icon.svg']) if (fs.existsSync(f)) fs.copyFileSync(f, path.join(OUT, f));
 if (fs.existsSync(SRC)) fs.cpSync(SRC, path.join(OUT, SRC), { recursive: true });
 if (fs.existsSync('fonts')) fs.cpSync('fonts', path.join(OUT, 'fonts'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'cards.json'), JSON.stringify(cards, null, 1));
