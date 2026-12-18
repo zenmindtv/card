@@ -64,6 +64,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.copyFileSync('index.html', path.join(OUT, 'index.html'));
 if (fs.existsSync(SRC)) fs.cpSync(SRC, path.join(OUT, SRC), { recursive: true });
+if (fs.existsSync('fonts')) fs.cpSync('fonts', path.join(OUT, 'fonts'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'cards.json'), JSON.stringify(cards, null, 1));
 
 console.log(`完成：${cards.length} 张卡片 → ${OUT}/`);
