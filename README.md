@@ -77,3 +77,14 @@ card 原来是「文字转分享图 / 照片拼贴 / 小红书版」三页工具
 - 文字卡片改用 写信 Letter（letter.zenmind.club）制作
 - 小红书版拆成 xhs.zenmind.club；照片插图与边框搬进 xhs
 - 旧版完整保留在 GitHub 分支 `legacy-v4.6.3`
+
+
+## 网页上直接贴卡片（V2）
+
+- 右上角「＋」：每台设备第一次输入口令（和 note 同一个口令），之后打开就能直接贴
+- 在 letter 里点「复制」，回到 card 点粘贴框按 Ctrl+V（Mac ⌘V）；也可以拖图片进来或选文件
+- 看一眼预览，写个标题（可选），回车或点「贴上去」，卡片立刻出现在墙上第一个
+- 放大看自己贴的卡片时，可以「改标题」「删」
+- 贴的卡片存在 Cloudflare KV `card-images`（绑定名 `CARDS`），长边超过 2400 会缩小，存成 WebP；GitHub `cards/` 文件夹里的卡片照样显示
+- 口令：Cloudflare 项目 card → 设置 → 变量和机密 → `CARD_KEY`
+- 后台代码：`functions/api/[[route]].js`

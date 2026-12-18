@@ -107,6 +107,7 @@ header{position:sticky;top:10px;z-index:2000;padding:10px clamp(10px,3vw,28px) 0
       <span class="hud" id="seed">SEED 0000</span>
     </div>
     <div class="info">每次打开顺序都不同 · 掷骰子换个样子 · 卡片写于 <a href="https://letter.zenmind.club" target="_blank" rel="noopener">letter.zenmind.club</a></div>
+    <button id="pen" type="button" class="round" aria-label="贴一张卡片" title="贴一张卡片（需要口令）">＋</button>
     <button id="snd" type="button" aria-label="骰子声音：开" aria-pressed="true" title="骰子声音 开/关">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="var(--yellow)"/><g class="on"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/></g><g class="off"><path d="M17 9l5 6M22 9l-5 6"/></g></svg>
     </button>
@@ -184,7 +185,35 @@ main{padding:22px clamp(12px,3vw,32px) 40px}
 footer{text-align:center;color:var(--muted);font:15px/1.8 var(--fun);letter-spacing:.04em;padding:8px 16px 36px}
 footer .welcome{font-size:18px;color:var(--ink)}
 </style>
+<style>
+#pen{width:44px;height:44px;font-size:24px;line-height:1;flex:none}
+#pen.on{background:var(--yellow);color:var(--dark)}
+#drop{max-width:760px;margin:0 auto 26px;background:var(--paper);border:2.5px dashed var(--ink);border-radius:18px;box-shadow:4px 5px 0 var(--hard);padding:16px 18px;text-align:center;outline:0}
+#drop[hidden],.crow[hidden],.crow [hidden]{display:none}
+#pz{outline:0;caret-color:transparent;cursor:text;border-radius:10px;padding:6px}
+#drop.over,#drop:focus-within{border-style:solid;background:var(--yellow);color:var(--dark)}
+#drop .big{font:700 20px/1.4 var(--fun);margin:4px 0 2px}#drop .sm{font:14px/1.5 var(--fun);color:var(--muted)}
+#drop.over #cmsg,#drop:focus-within #cmsg{color:var(--dark);font-weight:700}
+#drop.over .sm,#drop:focus-within .sm{color:var(--dark)}
+.crow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+.crow .btn{min-height:40px;font-size:16px;padding:0 18px}.crow .btn.ghost{background:transparent}
+#ctitle,#ckey{min-height:40px;border:2px solid var(--ink);border-radius:999px;padding:0 14px;background:transparent;color:inherit;font:15px/1 system-ui,sans-serif;width:240px}
+#cmsg{font:15px/1.4 var(--fun);color:var(--coral);margin-top:8px;min-height:0}
+#cprev{display:none;max-height:160px;max-width:100%;margin:10px auto 0;border-radius:8px;box-shadow:2px 3px 0 var(--hard)}
+#lb .own{display:none}#lb.mine .own{display:inline-block}
+</style>
 <main>
+  <section id="drop" hidden tabindex="0" aria-label="贴卡片：在这里粘贴图片">
+    <div class="crow" id="keyrow" hidden><span class="sm">第一次在这台设备上贴卡片，先输入口令（只需要一次）</span><input type="password" id="ckey" placeholder="口令" autocomplete="current-password"><button class="btn" id="cunlock" type="button">确定</button></div>
+    <div id="pastebox">
+      <div class="big" id="pz" contenteditable="true" spellcheck="false" role="textbox" aria-label="在这里粘贴图片">点这里，按 Ctrl+V（Mac 是 ⌘V）粘贴卡片</div>
+      <div class="sm">在 letter 里点「复制」，回到这里粘贴就行；也可以把图片拖进来，或 <a href="#" id="cpick">选文件</a></div>
+      <img id="cprev" alt="">
+      <div class="crow"><input id="ctitle" placeholder="标题（可选）" maxlength="60"><button class="btn" id="cup" type="button" disabled>贴上去</button><button class="btn ghost" id="ccancel" type="button" hidden>取消</button></div>
+    </div>
+    <div id="cmsg"></div>
+    <input type="file" id="cfile" accept="image/*" hidden>
+  </section>
   <div id="board" data-mode="masonry" aria-label="想法卡片"><div id="labels"></div></div>
 </main>
 <footer>
@@ -223,6 +252,8 @@ footer .welcome{font-size:18px;color:var(--ink)}
     <span id="zv">100%</span>
     <button type="button" data-z="in" aria-label="放大">+</button>
     <button type="button" class="txt" data-z="fit">适合</button>
+    <button type="button" class="txt own" id="cretitle">改标题</button>
+    <button type="button" class="txt own" id="cdel">删</button>
   </div>
   <p class="cap"></p>
 </div>
@@ -273,7 +304,7 @@ const any = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const byDate = () => cards.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.i - b.i);
 const fmt = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return `${y}年${Number(m)}月${Number(dd)}日`; };
-const src = c => 'cards/' + encodeURIComponent(c.file);
+const src = c => c.url || ('cards/' + encodeURIComponent(c.file));
 const T = (x, y, r = 0, ry = 0, s = 1) => `translate(${x}px,${y}px) rotate(${r}deg) perspective(900px) rotateY(${ry}deg) scale(${s})`;
 
 // ---------- 骰子 ----------
@@ -776,6 +807,7 @@ function open(c) {
   lbList = MODES[mode].id === 'timeline' ? byDate() : order;
   lbI = Math.max(0, lbList.indexOf(c));
   lb.hidden = false;
+  lb.classList.toggle('mine', !!KEY && !!c.up);
   document.body.classList.add('lock');
   show();
   lb.querySelector('.x').focus();
@@ -788,7 +820,7 @@ function show() {
   lbCap.textContent = [c.title, fmt(c.date), RANK[c.rar] + ' ' + RARITY[c.rar]].filter(Boolean).join(' · ') + `　${lbI + 1} / ${lbList.length}`;
   lbImg.classList.remove('pop'); void lbImg.offsetWidth; lbImg.classList.add('pop');
 }
-function step(d) { lbI = (lbI + d + lbList.length) % lbList.length; show(); }
+function step(d) { lbI = (lbI + d + lbList.length) % lbList.length; lb.classList.toggle('mine', !!KEY && !!lbList[lbI].up); show(); }
 function close() {
   const c = lbList[lbI];
   lb.hidden = true;
@@ -902,14 +934,22 @@ board.addEventListener('pointerout', e => {
 });
 
 // ---------- 读取卡片 ----------
-async function load() {
-  let data = [];
+const ymd = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+async function load(firstId) {
+  let data = [], ups = [];
   try {
     const r = await fetch('cards.json', { cache: 'no-store' });
     data = await r.json();
   } catch (e) { data = []; }
-  if (!Array.isArray(data) || !data.length) {
-    board.insertAdjacentHTML('beforeend', '<p class="empty">还没有卡片。把图片放进 cards 文件夹，发布后就会出现在这里。</p>');
+  if (!Array.isArray(data)) data = [];
+  try {
+    const r = await fetch('/api/cards', { cache: 'no-store' });
+    if (r.ok) ups = ((await r.json()).cards || []).map(u => ({ up: true, id: u.id, file: 'up-' + u.id, url: '/api/cards/' + u.id, title: u.title || '', date: ymd(u.t), t: u.t, w: u.w, h: u.h }));
+  } catch (e) { }
+  data = ups.concat(data);
+  board.querySelectorAll('.card,.empty').forEach(e => e.remove());
+  if (!data.length) {
+    board.insertAdjacentHTML('beforeend', '<p class="empty">还没有卡片。' + (KEY ? '在上面粘贴第一张吧。' : '') + '</p>');
     countEl.textContent = '想法卡片 · 0 张';
     return;
   }
@@ -948,12 +988,94 @@ async function load() {
   });
   countEl.textContent = `想法卡片 · ${cards.length} 张`;
   order = shuffle(cards.slice());
+  if (firstId) { const k = order.findIndex(c => c.id === firstId); if (k > 0) order.unshift(order.splice(k, 1)[0]); }
   vary();
   const first = any(TRANS.filter(t => ['drop', 'zoom', 'fly', 'flip', 'wave'].includes(t.id)));
   lastTrans = first.id;
   setLabel(first.name);
   requestAnimationFrame(() => relayout(first.id));
 }
+
+// ---------- 贴卡片（V2）：网页上直接粘贴图片，存到 Cloudflare KV ----------
+let KEY = '';
+try { KEY = localStorage.getItem('card-key') || ''; } catch (e) { }
+const drop = document.getElementById('drop'), keyrow = document.getElementById('keyrow'), ckey = document.getElementById('ckey'), cmsg = document.getElementById('cmsg');
+const cprev = document.getElementById('cprev'), ctitle = document.getElementById('ctitle'), cup = document.getElementById('cup'), ccancel = document.getElementById('ccancel'), pen = document.getElementById('pen');
+let pending = null, busy = false;
+function say(t) { cmsg.textContent = t || ''; if (t) setTimeout(() => { if (cmsg.textContent === t) cmsg.textContent = ''; }, 6000); }
+const pz = document.getElementById('pz');
+pz.addEventListener('beforeinput', e => e.preventDefault());
+pz.addEventListener('keydown', e => { e.stopPropagation(); if (!(e.ctrlKey || e.metaKey)) e.preventDefault(); });
+pz.addEventListener('drop', e => e.preventDefault());
+function showDrop(focus) { drop.hidden = false; pen.classList.add('on'); keyrow.hidden = !!KEY; if (focus) (KEY ? pz : ckey).focus(); }
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + KEY }, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { KEY = ''; try { localStorage.removeItem('card-key'); } catch (e) { } keyrow.hidden = false; throw new Error('口令不对，请重新输入'); }
+  if (!r.ok) throw new Error(d.error || ('出错了：' + r.status));
+  return d;
+}
+async function unlock() {
+  const k = ckey.value.trim(); if (!k) { ckey.focus(); return; }
+  KEY = k;
+  try { await api('POST', '/api/auth'); try { localStorage.setItem('card-key', k); } catch (e) { } ckey.value = ''; keyrow.hidden = true; say('好了，这台设备以后打开就能直接贴'); pz.focus(); }
+  catch (e) { KEY = ''; say(e.message); ckey.select(); }
+}
+// 太大的图缩小一点（长边最多 2400），存成 WebP；小图保持原样
+function prepare(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      let w = im.naturalWidth, h = im.naturalHeight; const k = Math.min(1, 2400 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url);
+      let data = c.toDataURL('image/webp', .92); if (!/^data:image\/webp/.test(data)) data = c.toDataURL('image/jpeg', .9);
+      res({ data, w, h });
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('读不出这张图片')); };
+    im.src = url;
+  });
+}
+async function take(file) {
+  if (!file || !/^image\//.test(file.type)) { say('粘贴的不是图片'); return; }
+  if (!KEY) { showDrop(true); say('先输入口令'); return; }
+  try { pending = await prepare(file); } catch (e) { say(e.message); return; }
+  cprev.src = pending.data; cprev.style.display = 'block'; cup.disabled = false; ccancel.hidden = false;
+  showDrop(false); ctitle.focus(); say('看一下预览，写个标题（可以不写），点「贴上去」或按回车');
+}
+function reset() { pending = null; cprev.removeAttribute('src'); cprev.style.display = 'none'; cup.disabled = true; ccancel.hidden = true; ctitle.value = ''; }
+async function upload() {
+  if (!pending || busy) return;
+  busy = true; cup.disabled = true; say('正在上传…');
+  try { const d = await api('POST', '/api/cards', { image: pending.data, w: pending.w, h: pending.h, title: ctitle.value.trim() }); reset(); say('贴好了 ✓'); await load(d.card && d.card.id); }
+  catch (e) { say(e.message); cup.disabled = false; }
+  busy = false;
+}
+document.addEventListener('paste', e => {
+  if (e.target.closest && e.target.closest('input')) return;
+  if (e.target === pz || pz.contains(e.target)) e.preventDefault();
+  const f = [...(e.clipboardData && e.clipboardData.files || [])].find(x => /^image\//.test(x.type));
+  if (f) { e.preventDefault(); take(f); }
+});
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { if ([...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files')) { e.preventDefault(); if (KEY) { showDrop(false); drop.classList.add('over'); } } }));
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
+document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) { e.preventDefault(); drop.classList.remove('over'); take(f); } });
+document.getElementById('cpick').addEventListener('click', e => { e.preventDefault(); document.getElementById('cfile').click(); });
+document.getElementById('cfile').addEventListener('change', e => { take(e.target.files[0]); e.target.value = ''; });
+cup.addEventListener('click', upload);
+ccancel.addEventListener('click', () => { reset(); say(''); });
+ctitle.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); upload(); } });
+ckey.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); unlock(); } });
+document.getElementById('cunlock').addEventListener('click', unlock);
+pen.addEventListener('click', () => { if (drop.hidden) showDrop(true); else { drop.hidden = true; pen.classList.remove('on'); } });
+document.getElementById('cretitle').addEventListener('click', async () => {
+  const c = lbList[lbI]; const t = prompt('卡片标题', c.title || ''); if (t === null) return;
+  try { await api('PATCH', '/api/cards/' + c.id, { title: t }); close(); await load(c.id); } catch (e) { say(e.message); }
+});
+document.getElementById('cdel').addEventListener('click', async () => {
+  const c = lbList[lbI]; if (!confirm('删除这张卡片？' + (c.title ? '\n\n' + c.title : ''))) return;
+  try { await api('DELETE', '/api/cards/' + c.id); close(); await load(); } catch (e) { say(e.message); }
+});
+if (KEY) showDrop(false);
 
 showFace(false);
 setLabel('');
